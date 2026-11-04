@@ -71,7 +71,9 @@ Chaque couche ne dépend que de l'interface de la couche inférieure.
 
 ## Équipe
 
-- à compléter (nom et rôle de chaque membre)
+- OULA EL-LAABI
+- DINA EL KETTANI
+- RAYANE FITAH
 
 ## Organisation du dépôt
 
