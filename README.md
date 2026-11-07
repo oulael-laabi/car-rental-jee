@@ -16,8 +16,8 @@ Application web de gestion d'une agence de location de voitures, réalisée dans
 - Maven
 - Apache Tomcat 9
 - MySQL
-- Hibernate (ORM)
-- Struts 2 ou Servlets/JSP avec JSTL
+- Hibernate 5.6 (ORM)
+- Struts 2 (6.4) avec JSP, JSTL et balises Struts
 - Smile ou Weka (ML)
 
 ## Architecture
@@ -50,6 +50,7 @@ Chaque couche ne dépend que de l'interface de la couche inférieure.
 
    ```bash
    mysql -u <utilisateur> -p < sql/schema.sql
+   mysql -u <utilisateur> -p < sql/comptes-demo.sql
    mysql -u <utilisateur> -p car_rental < sql/seed.sql
    ```
 
@@ -59,15 +60,15 @@ Chaque couche ne dépend que de l'interface de la couche inférieure.
    mvn clean package
    ```
 
-4. Déployer le fichier `target/car-rental-jee.war` dans Tomcat, puis ouvrir `http://localhost:8080/car-rental-jee`.
+4. Déployer le fichier `target/car-rental-jee.war` dans Tomcat, puis ouvrir `http://localhost:8080/car-rental-jee` (adapter le port à votre Tomcat).
 
 ## Comptes de démonstration
 
 | Rôle | E-mail | Mot de passe |
 |---|---|---|
-| Administrateur | admin@car-rental.ma | à compléter |
-| Agent | agent@car-rental.ma | à compléter |
-| Client | client@car-rental.ma | à compléter |
+| Administrateur | admin@car-rental.ma | Admin123! |
+| Agent | agent@car-rental.ma | Agent123! |
+| Client | client@car-rental.ma | Client123! |
 
 ## Équipe
 
@@ -79,4 +80,4 @@ Chaque couche ne dépend que de l'interface de la couche inférieure.
 
 - `src/` : code source
 - `sql/` : schéma et script de génération des données
-- `docs/` : rapport technique et diagrammes
+- `docs/` : rapport technique, diagrammes et [guide de l'équipe](docs/GUIDE-EQUIPE.md)

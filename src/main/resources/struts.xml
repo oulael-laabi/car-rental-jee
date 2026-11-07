@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 6.0//EN"
+        "https://struts.apache.org/dtds/struts-6.0.dtd">
+<struts>
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <!-- Thème "simple" : les JSP contrôlent leur HTML, les erreurs s'affichent avec s:fielderror -->
+    <constant name="struts.ui.theme" value="simple"/>
+
+    <!-- Package de base : intercepteur d'authentification + résultats globaux -->
+    <package name="base" extends="struts-default" abstract="true">
+        <interceptors>
+            <interceptor name="auth" class="ma.uir.awd.web.interceptor.AuthInterceptor"/>
+        </interceptors>
+        <global-results>
+            <result name="login" type="redirectAction">
+                <param name="namespace">/</param>
+                <param name="actionName">login</param>
+            </result>
+            <result name="interdit">/WEB-INF/views/commun/interdit.jsp</result>
+        </global-results>
+    </package>
+
+    <!-- ============ Pages publiques ============ -->
+    <package name="public" namespace="/" extends="base">
+        <action name="login" class="ma.uir.awd.web.action.auth.LoginAction" method="form">
+            <result name="input">/WEB-INF/views/auth/login.jsp</result>
+        </action>
+        <action name="doLogin" class="ma.uir.awd.web.action.auth.LoginAction" method="login">
+            <result name="input">/WEB-INF/views/auth/login.jsp</result>
+            <result name="ADMIN" type="redirectAction"><param name="namespace">/admin</param><param name="actionName">accueil</param></result>
+            <result name="AGENT" type="redirectAction"><param name="namespace">/agent</param><param name="actionName">accueil</param></result>
+            <result name="CLIENT" type="redirectAction"><param name="namespace">/client</param><param name="actionName">accueil</param></result>
+        </action>
+        <action name="logout" class="ma.uir.awd.web.action.auth.LoginAction" method="logout">
+            <result type="redirectAction">login</result>
+        </action>
+        <!-- Rayane / Dina : recherche publique de véhicules, inscription client... -->
+    </package>
+
+    <!-- ============ Administrateur (Oula) ============ -->
+    <package name="admin" namespace="/admin" extends="base">
+        <interceptors>
+            <interceptor-stack name="adminStack">
+                <interceptor-ref name="auth"><param name="roles">ADMIN</param></interceptor-ref>
+                <interceptor-ref name="defaultStack"/>
+            </interceptor-stack>
+        </interceptors>
+        <default-interceptor-ref name="adminStack"/>
+
+        <action name="accueil">
+            <result>/WEB-INF/views/admin/accueil.jsp</result>
+        </action>
+
+        <!-- CRUD catégories : exemple complet à copier -->
+        <action name="categories" class="ma.uir.awd.web.action.admin.CategorieAction" method="list">
+            <result>/WEB-INF/views/admin/categories.jsp</result>
+        </action>
+        <action name="categorieEdit" class="ma.uir.awd.web.action.admin.CategorieAction" method="edit">
+            <result name="input">/WEB-INF/views/admin/categorie-form.jsp</result>
+        </action>
+        <action name="categorieSave" class="ma.uir.awd.web.action.admin.CategorieAction" method="save">
+            <result name="input">/WEB-INF/views/admin/categorie-form.jsp</result>
+            <result type="redirectAction">categories</result>
+        </action>
+        <action name="categorieDelete" class="ma.uir.awd.web.action.admin.CategorieAction" method="delete">
+            <result name="error">/WEB-INF/views/admin/categories.jsp</result>
+            <result name="input" type="redirectAction">categories</result>
+            <result type="redirectAction">categories</result>
+        </action>
+    </package>
+
+    <!-- ============ Agent (Dina : flotte / Rayane : départs et retours) ============ -->
+    <package name="agent" namespace="/agent" extends="base">
+        <interceptors>
+            <interceptor-stack name="agentStack">
+                <interceptor-ref name="auth"><param name="roles">AGENT, ADMIN</param></interceptor-ref>
+                <interceptor-ref name="defaultStack"/>
+            </interceptor-stack>
+        </interceptors>
+        <default-interceptor-ref name="agentStack"/>
+
+        <action name="accueil">
+            <result>/WEB-INF/views/agent/accueil.jsp</result>
+        </action>
+    </package>
+
+    <!-- ============ Client (Rayane : réservations, factures) ============ -->
+    <package name="client" namespace="/client" extends="base">
+        <interceptors>
+            <interceptor-stack name="clientStack">
+                <interceptor-ref name="auth"><param name="roles">CLIENT</param></interceptor-ref>
+                <interceptor-ref name="defaultStack"/>
+            </interceptor-stack>
+        </interceptors>
+        <default-interceptor-ref name="clientStack"/>
+
+        <action name="accueil">
+            <result>/WEB-INF/views/client/accueil.jsp</result>
+        </action>
+    </package>
+</struts>

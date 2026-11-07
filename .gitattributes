@@ -1,0 +1,6 @@
+# Fins de ligne normalisées (LF dans le dépôt), quel que soit l OS de chacun
+* text=auto
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.war binary

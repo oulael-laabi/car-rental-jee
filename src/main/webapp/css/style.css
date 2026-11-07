@@ -1,0 +1,46 @@
+/* Feuille de style commune. Les classes "statut-*", "en-retard" et "prediction"
+   sont les signaux visuels demandés par le sujet : utilisez-les dans vos JSP. */
+:root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e5e7eb;
+        --primary:#1f4fd1; --ok:#15803d; --warn:#b45309; --danger:#b91c1c; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+a { color: var(--primary); }
+.topbar { display:flex; gap:1.5rem; align-items:center; padding:.8rem 1.5rem; background:#111827; color:#fff; flex-wrap:wrap; }
+.topbar a { color:#fff; text-decoration:none; }
+.topbar nav { display:flex; gap:1rem; flex:1; }
+.brand { font-weight:700; }
+.who { font-size:.9rem; color:#d1d5db; }
+.container { max-width:1100px; margin:1.5rem auto; padding:0 1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:1.5rem; }
+.narrow { max-width:420px; }
+label { display:block; margin:.8rem 0 .3rem; font-weight:600; }
+input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], select {
+    width:100%; padding:.5rem; border:1px solid var(--line); border-radius:6px; font:inherit; }
+.btn { display:inline-block; margin-top:1rem; padding:.5rem 1rem; background:var(--primary); color:#fff;
+       border:0; border-radius:6px; text-decoration:none; cursor:pointer; font:inherit; }
+.link { background:none; border:0; padding:0; color:var(--primary); cursor:pointer; font:inherit; text-decoration:underline; }
+.danger { color:var(--danger); }
+.inline { display:inline; }
+.table { width:100%; border-collapse:collapse; background:var(--card); }
+.table th, .table td { padding:.6rem; border-bottom:1px solid var(--line); text-align:left; }
+.actions { display:flex; gap:1rem; }
+.alert { padding:.8rem 1rem; border-radius:6px; margin-bottom:1rem; }
+.alert ul { margin:0; padding-left:1rem; }
+.alert-error { background:#fee2e2; color:var(--danger); }
+.alert-ok { background:#dcfce7; color:var(--ok); }
+.field-error, .field-error ul { color:var(--danger); font-size:.9rem; margin:.3rem 0 0; padding:0; list-style:none; }
+
+/* Statut des véhicules */
+.statut { padding:.15rem .6rem; border-radius:999px; font-size:.85rem; font-weight:600; }
+.statut-DISPONIBLE  { background:#dcfce7; color:var(--ok); }
+.statut-LOUE        { background:#fef3c7; color:var(--warn); }
+.statut-MAINTENANCE { background:#fee2e2; color:var(--danger); }
+
+/* Locations en retard */
+tr.en-retard td { background:#fff1f2; }
+tr.en-retard td:first-child { border-left:4px solid var(--danger); }
+
+/* Sorties du modèle ML : toujours étiquetées comme prédictions */
+.prediction { display:inline-block; padding:.2rem .6rem; border:1px dashed #7c3aed; border-radius:6px;
+              background:#f5f3ff; color:#5b21b6; font-size:.85rem; }
+.prediction::before { content:"Prédiction · "; font-weight:700; }

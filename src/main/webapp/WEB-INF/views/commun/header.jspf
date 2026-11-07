@@ -1,0 +1,39 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="s" uri="/struts-tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="moi" value="${sessionScope.utilisateur}"/>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Car Rental Agency</title>
+    <link rel="stylesheet" href="${ctx}/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="${ctx}/">Car Rental</a>
+    <c:if test="${not empty moi}">
+        <nav>
+            <c:choose>
+                <c:when test="${moi.role == 'ADMIN'}">
+                    <a href="${ctx}/admin/accueil">Tableau de bord</a>
+                    <a href="${ctx}/admin/categories">Catégories</a>
+                    <a href="${ctx}/agent/accueil">Espace agent</a>
+                </c:when>
+                <c:when test="${moi.role == 'AGENT'}">
+                    <a href="${ctx}/agent/accueil">Accueil</a>
+                </c:when>
+                <c:otherwise>
+                    <a href="${ctx}/client/accueil">Mon espace</a>
+                </c:otherwise>
+            </c:choose>
+        </nav>
+        <span class="who"><c:out value="${moi.nomComplet}"/> (${moi.role})
+            · <a href="${ctx}/logout">Déconnexion</a></span>
+    </c:if>
+</header>
+<main class="container">
+<s:if test="hasActionErrors()"><div class="alert alert-error"><s:actionerror/></div></s:if>
+<s:if test="hasActionMessages()"><div class="alert alert-ok"><s:actionmessage/></div></s:if>

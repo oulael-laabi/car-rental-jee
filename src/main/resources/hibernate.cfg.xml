@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<!--
+  L'URL, l'utilisateur et le mot de passe MySQL ne sont PAS ici :
+  HibernateUtil les lit dans db.properties (non commité, voir db.properties.example).
+-->
+<hibernate-configuration>
+    <session-factory>
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+
+        <!-- Le schéma est créé par sql/schema.sql : Hibernate ne le modifie jamais -->
+        <property name="hibernate.hbm2ddl.auto">none</property>
+
+        <property name="hibernate.current_session_context_class">thread</property>
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!--
+          Une ligne par entité. Ajoutez la vôtre ici quand vous créez une classe @Entity.
+        -->
+        <!-- Oula : utilisateurs, catégories -->
+        <mapping class="ma.uir.awd.model.Utilisateur"/>
+        <mapping class="ma.uir.awd.model.Categorie"/>
+        <!-- Dina : Vehicule, Maintenance, Equipement -->
+        <!-- Rayane : Reservation, Location, Facture -->
+    </session-factory>
+</hibernate-configuration>
