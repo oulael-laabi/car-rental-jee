@@ -1,0 +1,183 @@
+@startuml 03-metier
+title Couche metier : règles de gestion (ma.uir.awd.metier)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 160
+skinparam roundCorner 6
+skinparam ArrowColor #374151
+skinparam ArrowFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+  HeaderBackgroundColor #E0ECFF
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B45309
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+skinparam class<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam class<<aVenirNouvelle>> {
+  BackgroundColor #F3F4F6
+  BorderColor #15803d
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam interface<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  FontColor #4B5563
+}
+skinparam enum<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+hide <<aVenir>> stereotype
+hide <<aVenirNouvelle>> stereotype
+hide empty members
+left to right direction
+
+interface ICategorieMetier {
+  +lister(): List<Categorie>
+  +trouver(id: Long): Categorie
+  +enregistrer(categorie: Categorie): Categorie
+  +supprimer(id: Long)
+}
+interface IUtilisateurMetier {
+  +authentifier(email: String, motDePasseClair: String): Utilisateur
+  +inscrire(utilisateur: Utilisateur, motDePasseClair: String): Utilisateur
+}
+interface IVehiculeMetier {
+  +lister(): List<Vehicule>
+  +trouver(id: Long): Vehicule
+  +enregistrer(vehicule: Vehicule): Vehicule
+  +desactiver(id: Long)
+  +mettreEnMaintenance(id: Long)
+  +sortirDeMaintenance(id: Long)
+  +marquerLoue(id: Long)
+  +marquerDisponible(id: Long)
+  +mettreAJourKilometrage(id: Long, kilometrage: int)
+  +rechercher(critere: CritereRecherche): List<Vehicule>
+  +estDisponible(idVehicule: Long, debut: LocalDate, fin: LocalDate): boolean
+}
+interface IMaintenanceMetier {
+  +historique(idVehicule: Long): List<Maintenance>
+  +enregistrer(idVehicule: Long, operation: Maintenance): Maintenance
+  +terminer(idVehicule: Long, operation: Maintenance): Maintenance
+}
+interface IEquipementMetier {
+  +lister(): List<Equipement>
+  +trouver(id: Long): Equipement
+  +enregistrer(equipement: Equipement): Equipement
+  +supprimer(id: Long)
+}
+
+class CategorieMetierImpl {
+  -categorieDao: ICategorieDao
+}
+class UtilisateurMetierImpl {
+  -utilisateurDao: IUtilisateurDao
+}
+class VehiculeMetierImpl {
+  -vehiculeDao: IVehiculeDao
+}
+class MaintenanceMetierImpl {
+  -maintenanceDao: IMaintenanceDao
+  -vehiculeMetier: IVehiculeMetier
+}
+class EquipementMetierImpl {
+  -equipementDao: IEquipementDao
+}
+
+package "ma.uir.awd.dao (interfaces, voir 02-dao)" as DAOPKG {
+  interface ICategorieDao
+  interface IUtilisateurDao
+  interface IVehiculeDao
+  interface IMaintenanceDao
+  interface IEquipementDao
+}
+
+package "À écrire (bloc B et ML)" as BLOCB {
+  interface IReservationMetier <<aVenir>>
+  interface ILocationMetier <<aVenir>>
+  interface IFactureMetier <<aVenir>>
+  interface IPredictionMetier <<aVenir>>
+  class ReservationMetierImpl <<aVenir>>
+  class LocationMetierImpl <<aVenir>>
+  class FactureMetierImpl <<aVenir>>
+  class PredictionMetierImpl <<aVenir>>
+}
+
+class MetierException
+class RuntimeException
+RuntimeException <|-- MetierException
+
+ICategorieMetier <|.. CategorieMetierImpl
+IUtilisateurMetier <|.. UtilisateurMetierImpl
+IVehiculeMetier <|.. VehiculeMetierImpl
+IMaintenanceMetier <|.. MaintenanceMetierImpl
+IEquipementMetier <|.. EquipementMetierImpl
+IReservationMetier <|.. ReservationMetierImpl
+ILocationMetier <|.. LocationMetierImpl
+IFactureMetier <|.. FactureMetierImpl
+IPredictionMetier <|.. PredictionMetierImpl
+
+CategorieMetierImpl --> ICategorieDao
+UtilisateurMetierImpl --> IUtilisateurDao
+VehiculeMetierImpl --> IVehiculeDao
+MaintenanceMetierImpl --> IMaintenanceDao
+EquipementMetierImpl --> IEquipementDao
+MaintenanceMetierImpl --> IVehiculeMetier : change le statut
+ReservationMetierImpl ..> IVehiculeMetier : estDisponible()
+
+note right of IVehiculeMetier
+  estDisponible() : règle de conflit à réutiliser pour
+  les réservations (véhicule actif, pas en maintenance,
+  ni réservé ni loué un seul jour de la période).
+end note
+
+note bottom of MetierException
+  Levée par tous les services pour toute règle violée
+  (doublon, suppression interdite, véhicule indisponible...).
+  Le message est destiné à l'utilisateur : les actions
+  l'affichent avec addActionError().
+end note
+
+note bottom of BLOCB
+  Facture : jours x tarif + équipements, pénalités de retard,
+  TVA sur le total. ML : appelé par les actions uniquement
+  via l'interface IPredictionMetier.
+end note
+
+legend right
+  | pleine : déjà dans le code |
+  | grise : à écrire (bloc B et ML) |
+  | Les services ne dépendent que des INTERFACES de la couche dao. |
+  | Le constructeur par défaut crée l'implémentation ; un second |
+  | constructeur accepte une interface (utile pour les tests). |
+endlegend
+@enduml

@@ -1,0 +1,110 @@
+@startuml 00-architecture
+title Architecture en couches de Car Rental (packages ma.uir.awd.*)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 160
+skinparam roundCorner 6
+skinparam ArrowColor #374151
+skinparam ArrowFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+  HeaderBackgroundColor #E0ECFF
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B45309
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+skinparam class<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam class<<aVenirNouvelle>> {
+  BackgroundColor #F3F4F6
+  BorderColor #15803d
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam interface<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  FontColor #4B5563
+}
+skinparam enum<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+hide <<aVenir>> stereotype
+hide <<aVenirNouvelle>> stereotype
+hide empty members
+left to right direction
+skinparam rectangle {
+  RoundCorner 8
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+
+actor "Navigateur\n(admin, agent, client)" as U
+database "MySQL\ncar_rental" as DB
+
+package "ma.uir.awd.web  (présentation : Struts 2, JSP, JSTL)" as WEB {
+  rectangle "Actions Struts 2\nLoginAction, CategorieAction, VehiculeAction,\nEquipementAction, MaintenanceAction,\nRechercheAction, VehiculePhotoAction\n+ actions du bloc B" as ACT #E0ECFF
+  rectangle "Vues JSP + JSTL\n(aucun scriptlet)" as JSP
+  rectangle "Filtres et intercepteurs\nAuthInterceptor : accès par rôle\nHibernateSessionFilter : une transaction par requête\nPhotoStockage : photos hors de l'application" as TRANSV
+}
+
+package "ma.uir.awd.metier  (règles de gestion, ML)" as METIER {
+  rectangle "Interfaces I...Metier\nICategorieMetier, IVehiculeMetier, ..." as IM #E0ECFF
+  rectangle "Implémentations ...MetierImpl\nconflits, statuts, facture, ML\nlèvent MetierException" as MI
+}
+
+package "ma.uir.awd.dao  (accès aux données : Hibernate)" as DAO {
+  rectangle "Interfaces I...Dao\n+ IGenericDao<T>" as ID #E0ECFF
+  rectangle "Implémentations ...DaoImpl\n+ GenericDaoImpl<T>, HibernateUtil\nrequêtes paramétrées (HQL)" as DI
+}
+
+package "ma.uir.awd.model  (entités)" as MODEL {
+  rectangle "Utilisateur, Categorie, Vehicule, Maintenance,\nEquipement, Reservation, Location, Facture, ...\nénumérations et CritereRecherche\n\nLes entités circulent entre toutes les couches." as ENT
+}
+
+U --> ACT : requête HTTP
+ACT --> JSP : choisit la vue
+JSP ..> U : page HTML
+TRANSV ..> ACT : contrôle l'accès,\nouvre la transaction
+ACT --> IM : appelle l'interface
+MI ..|> IM
+MI --> ID : dépend de l'interface
+DI ..|> ID
+DI --> ENT : mapping Hibernate
+DI --> DB : JDBC
+
+note bottom of ID
+  Chaque couche n'utilise que l'INTERFACE de la couche du dessous.
+  Les actions et les services créent l'implémentation par son constructeur
+  par défaut (IVehiculeMetier m = new VehiculeMetierImpl()),
+  puis ne manipulent que l'interface.
+  Aucune règle de gestion dans les actions ni dans les JSP.
+end note
+@enduml

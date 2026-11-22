@@ -1,0 +1,174 @@
+@startuml 02-dao
+title Couche dao : interfaces et implémentations Hibernate (ma.uir.awd.dao)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 160
+skinparam roundCorner 6
+skinparam ArrowColor #374151
+skinparam ArrowFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+  HeaderBackgroundColor #E0ECFF
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B45309
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+skinparam class<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam class<<aVenirNouvelle>> {
+  BackgroundColor #F3F4F6
+  BorderColor #15803d
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam interface<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  FontColor #4B5563
+}
+skinparam enum<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+hide <<aVenir>> stereotype
+hide <<aVenirNouvelle>> stereotype
+hide empty members
+left to right direction
+
+interface "IGenericDao<T>" as IGenericDao {
+  +findById(id: Long): T
+  +findAll(): List<T>
+  +save(entite: T)
+  +update(entite: T): T
+  +delete(entite: T)
+}
+
+interface ICategorieDao {
+  +findByLibelle(libelle: String): Categorie
+  +countVehicules(idCategorie: Long): long
+}
+interface IUtilisateurDao {
+  +findByEmail(email: String): Utilisateur
+}
+interface IVehiculeDao {
+  +findActifs(): List<Vehicule>
+  +findByImmatriculation(immatriculation: String): Vehicule
+  +rechercher(critere: CritereRecherche, idsExclus: Collection<Long>): List<Vehicule>
+  +findIdsOccupes(debut: LocalDate, fin: LocalDate, aujourdhui: LocalDate): Set<Long>
+  +estOccupe(idVehicule: Long, debut: LocalDate, fin: LocalDate, aujourdhui: LocalDate): boolean
+}
+interface IMaintenanceDao {
+  +findByVehicule(idVehicule: Long): List<Maintenance>
+}
+interface IEquipementDao {
+  +findByLibelle(libelle: String): Equipement
+  +countUtilisations(idEquipement: Long): long
+}
+
+class CategorieDaoImpl
+class UtilisateurDaoImpl
+class VehiculeDaoImpl
+class MaintenanceDaoImpl
+class EquipementDaoImpl
+
+package "À écrire (bloc B)" as BLOCB {
+  interface IReservationDao <<aVenir>>
+  interface ILocationDao <<aVenir>>
+  interface IFactureDao <<aVenir>>
+  class ReservationDaoImpl <<aVenir>>
+  class LocationDaoImpl <<aVenir>>
+  class FactureDaoImpl <<aVenir>>
+}
+
+abstract class "GenericDaoImpl<T>" as GenericDaoImpl {
+  -type: Class<T>
+  #session(): Session
+}
+
+class HibernateUtil {
+  -SESSION_FACTORY: SessionFactory {static}
+  +getSessionFactory(): SessionFactory {static}
+}
+
+class CritereRecherche << DTO >> {
+  -categorieId: Long
+  -carburant: Carburant
+  -boite: Boite
+  -prixMin: BigDecimal
+  -prixMax: BigDecimal
+  -debut: LocalDate
+  -fin: LocalDate
+  +aUnePeriode(): boolean
+}
+
+IGenericDao <|-- ICategorieDao : T = Categorie
+IGenericDao <|-- IUtilisateurDao : T = Utilisateur
+IGenericDao <|-- IVehiculeDao : T = Vehicule
+IGenericDao <|-- IMaintenanceDao : T = Maintenance
+IGenericDao <|-- IEquipementDao : T = Equipement
+IGenericDao <|-- IReservationDao : T = Reservation
+IGenericDao <|-- ILocationDao : T = Location
+IGenericDao <|-- IFactureDao : T = Facture
+
+ICategorieDao <|.. CategorieDaoImpl
+IUtilisateurDao <|.. UtilisateurDaoImpl
+IVehiculeDao <|.. VehiculeDaoImpl
+IMaintenanceDao <|.. MaintenanceDaoImpl
+IEquipementDao <|.. EquipementDaoImpl
+IReservationDao <|.. ReservationDaoImpl
+ILocationDao <|.. LocationDaoImpl
+IFactureDao <|.. FactureDaoImpl
+
+CategorieDaoImpl --|> GenericDaoImpl
+UtilisateurDaoImpl --|> GenericDaoImpl
+VehiculeDaoImpl --|> GenericDaoImpl
+MaintenanceDaoImpl --|> GenericDaoImpl
+EquipementDaoImpl --|> GenericDaoImpl
+ReservationDaoImpl --|> GenericDaoImpl
+LocationDaoImpl --|> GenericDaoImpl
+FactureDaoImpl --|> GenericDaoImpl
+
+IGenericDao <|.. GenericDaoImpl
+GenericDaoImpl ..> HibernateUtil : session() =\ngetCurrentSession()
+IVehiculeDao ..> CritereRecherche : utilise
+
+note bottom of GenericDaoImpl
+  Les DAO ne font ni begin ni commit :
+  HibernateSessionFilter ouvre une transaction
+  par requête HTTP et la valide à la fin.
+  Toutes les requêtes sont paramétrées
+  (setParameter), jamais concaténées.
+end note
+
+legend right
+  | classe ou interface pleine : déjà dans le code |
+  | grise : à écrire (bloc B) |
+  | T = Categorie, ... : paramètre de type de IGenericDao<T> |
+endlegend
+@enduml

@@ -1,0 +1,231 @@
+@startuml 01-entites
+title Couche model : entités et associations (ma.uir.awd.model)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 160
+skinparam roundCorner 6
+skinparam ArrowColor #374151
+skinparam ArrowFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+  HeaderBackgroundColor #E0ECFF
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B45309
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+skinparam class<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam class<<aVenirNouvelle>> {
+  BackgroundColor #F3F4F6
+  BorderColor #15803d
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+skinparam interface<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  FontColor #4B5563
+}
+skinparam enum<<aVenir>> {
+  BackgroundColor #F3F4F6
+  BorderColor #9CA3AF
+  HeaderBackgroundColor #E5E7EB
+  FontColor #4B5563
+}
+hide <<aVenir>> stereotype
+hide <<aVenirNouvelle>> stereotype
+hide empty members
+left to right direction
+
+enum Role {
+  ADMIN
+  AGENT
+  CLIENT
+}
+enum Carburant {
+  ESSENCE
+  DIESEL
+  HYBRIDE
+  ELECTRIQUE
+}
+enum Boite {
+  MANUELLE
+  AUTOMATIQUE
+}
+enum StatutVehicule {
+  DISPONIBLE
+  LOUE
+  MAINTENANCE
+}
+enum StatutReservation <<aVenir>> {
+  CONFIRMEE
+  ANNULEE
+  CONVERTIE
+}
+
+class Utilisateur {
+  -id: Long
+  -nom: String
+  -prenom: String
+  -email: String {unique}
+  -motDePasse: String
+  -role: Role
+  -telephone: String
+  <color:#15803d>-dateNaissance: LocalDate</color>
+  <color:#15803d>-datePermis: LocalDate</color>
+  <color:#15803d>-actif: boolean</color>
+  -dateCreation: LocalDateTime
+  +getNomComplet(): String
+}
+
+class Categorie {
+  -id: Long
+  -libelle: String {unique}
+}
+
+class Vehicule {
+  -id: Long
+  -marque: String
+  -modele: String
+  -immatriculation: String {unique}
+  -carburant: Carburant
+  -boite: Boite
+  -nbPlaces: int
+  -tarifJournalier: BigDecimal
+  -kilometrage: int
+  -photo: String
+  -statut: StatutVehicule
+  <color:#15803d>-actif: boolean</color>
+  +getLibelle(): String
+}
+
+class Maintenance {
+  -id: Long
+  -dateOperation: LocalDate
+  -typeOperation: String
+  -cout: BigDecimal
+  -kilometrage: int
+}
+
+class Equipement {
+  -id: Long
+  -libelle: String {unique}
+  -prixJournalier: BigDecimal
+}
+
+class Reservation <<aVenir>> {
+  -id: Long
+  -dateDebut: LocalDate
+  -dateFin: LocalDate
+  -statut: StatutReservation
+  -dateCreation: LocalDateTime
+  <color:#15803d>-dateAnnulation: LocalDateTime</color>
+}
+
+class ReservationEquipement <<aVenir>> {
+  -prixApplique: BigDecimal
+  ..clé composite..
+  réservation + équipement
+}
+
+class Location <<aVenir>> {
+  -id: Long
+  -dateDepart: LocalDateTime
+  -dateRetourPrevue: LocalDate
+  -dateRetourReelle: LocalDateTime
+  -kmDepart: int
+  -kmRetour: Integer
+  -niveauCarburantDepart: int
+  -niveauCarburantRetour: Integer
+}
+
+class Facture <<aVenir>> {
+  -id: Long
+  -montantHt: BigDecimal
+  -tva: BigDecimal
+  -penalites: BigDecimal
+  -total: BigDecimal
+  -dateEmission: LocalDateTime
+}
+
+class Parametre <<aVenir>> {
+  -cle: String
+  -valeur: String
+  ..exemples..
+  TAUX_TVA, TAUX_PENALITE_RETARD
+}
+
+class EntrainementMl <<aVenirNouvelle>> {
+  -id: Long
+  -dateExecution: LocalDateTime
+  -tache: String
+  -algorithme: String
+  -metrique: String
+  -scoreModele: BigDecimal
+  -scoreBaseline: BigDecimal
+  -nbTrain: int
+  -nbTest: int
+  -cheminModele: String
+}
+
+Categorie "1" <-- "0..*" Vehicule : categorie
+Vehicule "1" o-- "0..*" Maintenance : maintenances
+Utilisateur "1" <-- "0..*" Reservation : client
+Vehicule "1" <-- "0..*" Reservation : vehicule
+Reservation "1" -- "0..1" Location : réservation
+Utilisateur "1" <-- "0..*" Location : agent
+Location "1" -- "0..1" Facture : location
+Reservation "0..*" -- "0..*" Equipement : équipements choisis
+(Reservation, Equipement) .. ReservationEquipement
+
+Utilisateur ..> Role
+Vehicule ..> Carburant
+Vehicule ..> Boite
+Vehicule ..> StatutVehicule
+Reservation ..> StatutReservation
+
+note bottom of Vehicule
+  actif = false : suppression logique
+  (le véhicule garde son historique).
+  statut : DISPONIBLE et LOUE suivent le cycle
+  de location, seule MAINTENANCE est posée à la main.
+end note
+
+note bottom of Utilisateur
+  dateNaissance et datePermis servent de variables
+  au modèle de machine learning (âge du conducteur,
+  ancienneté du permis).
+end note
+
+legend right
+  |= Légende |
+  | classe pleine : déjà dans le code |
+  | <#F3F4F6> classe grise : à écrire (bloc B, ML), d'après sql/schema.sql |
+  | <color:#15803d>texte vert</color> : colonne ajoutée au schéma le 7 novembre (bordure verte : table ajoutée) |
+  | Many-to-many Reservation / Equipement : classe d'association ReservationEquipement (porte prixApplique) |
+endlegend
+@enduml

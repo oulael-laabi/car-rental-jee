@@ -39,11 +39,21 @@
 - **Requêtes paramétrées uniquement** : `.setParameter("x", valeur)`, jamais `"... where x = '" + saisie + "'"`.
 - **Règles métier dans `metier` uniquement** (conflits, facture, statuts, ML). L'action valide les saisies et appelle l'interface métier, rien d'autre.
 - Une règle violée → `throw new MetierException("message pour l'utilisateur")` ; l'action fait `addActionError(e.getMessage())`.
+- **Modification : ne changez pas l'entité chargée avant l'appel métier.** Dans `save()`, construisez un objet neuf (`new Xxx()` + `setId(id)` + les champs saisis) et passez-le à l'interface métier. Si l'action modifie l'entité chargée puis que le métier refuse (doublon...), Hibernate enregistre quand même la modification à la fin de la requête et l'utilisateur voit une erreur 500. Voir `CategorieAction.save()` et `VehiculeMetierImpl.enregistrer()`.
 - **Validation serveur** de chaque formulaire : méthode `validateXxx()` dans l'action (ex. `validateSave()`), + un résultat `input` dans `struts.xml`.
 - **Pas de scriptlet** (`<% ... %>`) dans les JSP : JSTL (`c:forEach`, `c:if`, `c:out`) et balises Struts (`s:form`, `s:fielderror`).
 - Les DAO ne font **ni `beginTransaction` ni `commit`** : le filtre s'en charge. Toute la requête est annulée si une exception remonte.
 - Classes CSS prêtes à l'emploi : `statut statut-DISPONIBLE|LOUE|MAINTENANCE`, `tr.en-retard`, `.prediction`.
 - Une branche par fonctionnalité, PR vers `main` avec le modèle de PR.
+
+## Bloc B : réutiliser la règle de disponibilité (déjà écrite)
+
+La détection de conflits existe déjà dans `IVehiculeMetier` : `estDisponible(idVehicule, debut, fin)` renvoie `false` si le véhicule
+est supprimé, en maintenance, ou déjà réservé ou loué un seul jour de la période (jours inclus ; réservations annulées ignorées ;
+un retard prolonge l'occupation ; une location en cours occupe le véhicule au moins jusqu'à aujourd'hui).
+Dans `ReservationMetierImpl`, appelez-la avant d'enregistrer : `if (!vehiculeMetier.estDisponible(...)) throw new MetierException(...)`.
+La page de recherche (`/recherche`, `RechercheAction`) a un emplacement prévu pour le bouton « Réserver » dans `recherche.jsp`.
+Quand l'entité `Reservation` sera mappée, remplacer le SQL natif de `VehiculeDaoImpl.SQL_OCCUPES` par du HQL.
 
 ## Associations Hibernate à mapper (schéma `sql/schema.sql`)
 

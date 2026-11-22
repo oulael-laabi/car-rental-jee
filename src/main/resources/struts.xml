@@ -7,6 +7,10 @@
     <constant name="struts.i18n.encoding" value="UTF-8"/>
     <!-- Thème "simple" : les JSP contrôlent leur HTML, les erreurs s'affichent avec s:fielderror -->
     <constant name="struts.ui.theme" value="simple"/>
+    <!-- Envoi de photos : 5 Mo maximum pour la requête (la photo est limitée à 2 Mo dans PhotoStockage) -->
+    <constant name="struts.multipart.maxSize" value="5242880"/>
+    <!-- Messages en français (erreurs d'envoi de fichier) : src/main/resources/messages.properties -->
+    <constant name="struts.custom.i18n.resources" value="messages"/>
 
     <!-- Package de base : intercepteur d'authentification + résultats globaux -->
     <package name="base" extends="struts-default" abstract="true">
@@ -35,6 +39,24 @@
         </action>
         <action name="logout" class="ma.uir.awd.web.action.auth.LoginAction" method="logout">
             <result type="redirectAction">login</result>
+        </action>
+        <!-- Recherche avancée de véhicules (publique : clients, agents et visiteurs) -->
+        <action name="recherche" class="ma.uir.awd.web.action.commun.RechercheAction" method="rechercher">
+            <result>/WEB-INF/views/commun/recherche.jsp</result>
+            <result name="input">/WEB-INF/views/commun/recherche.jsp</result>
+        </action>
+
+        <!-- Photo d'un véhicule (publique : le catalogue client l'affiche aussi) -->
+        <action name="vehiculePhoto" class="ma.uir.awd.web.action.commun.VehiculePhotoAction">
+            <result name="success" type="stream">
+                <param name="contentType">${contentType}</param>
+                <param name="inputName">inputStream</param>
+                <param name="contentDisposition">inline</param>
+                <param name="bufferSize">4096</param>
+            </result>
+            <result name="notfound" type="httpheader">
+                <param name="status">404</param>
+            </result>
         </action>
         <!-- Rayane / Dina : recherche publique de véhicules, inscription client... -->
     </package>
@@ -83,6 +105,59 @@
 
         <action name="accueil">
             <result>/WEB-INF/views/agent/accueil.jsp</result>
+        </action>
+
+        <!-- Flotte : CRUD des véhicules (A2) -->
+        <action name="vehicules" class="ma.uir.awd.web.action.agent.VehiculeAction" method="list">
+            <result>/WEB-INF/views/agent/vehicules.jsp</result>
+        </action>
+        <action name="vehiculeEdit" class="ma.uir.awd.web.action.agent.VehiculeAction" method="edit">
+            <result name="input">/WEB-INF/views/agent/vehicule-form.jsp</result>
+            <result name="error">/WEB-INF/views/agent/vehicules.jsp</result>
+        </action>
+        <action name="vehiculeSave" class="ma.uir.awd.web.action.agent.VehiculeAction" method="save">
+            <result name="input">/WEB-INF/views/agent/vehicule-form.jsp</result>
+            <result type="redirectAction">vehicules</result>
+        </action>
+        <action name="vehiculeDelete" class="ma.uir.awd.web.action.agent.VehiculeAction" method="delete">
+            <result name="error">/WEB-INF/views/agent/vehicules.jsp</result>
+            <result type="redirectAction">vehicules</result>
+        </action>
+
+        <!-- Flotte : CRUD des équipements optionnels (A4) -->
+        <action name="equipements" class="ma.uir.awd.web.action.agent.EquipementAction" method="list">
+            <result>/WEB-INF/views/agent/equipements.jsp</result>
+        </action>
+        <action name="equipementEdit" class="ma.uir.awd.web.action.agent.EquipementAction" method="edit">
+            <result name="input">/WEB-INF/views/agent/equipement-form.jsp</result>
+            <result name="error">/WEB-INF/views/agent/equipements.jsp</result>
+        </action>
+        <action name="equipementSave" class="ma.uir.awd.web.action.agent.EquipementAction" method="save">
+            <result name="input">/WEB-INF/views/agent/equipement-form.jsp</result>
+            <result type="redirectAction">equipements</result>
+        </action>
+        <action name="equipementDelete" class="ma.uir.awd.web.action.agent.EquipementAction" method="delete">
+            <result name="error">/WEB-INF/views/agent/equipements.jsp</result>
+            <result type="redirectAction">equipements</result>
+        </action>
+
+        <!-- Flotte : journal de maintenance et passage en maintenance (A3) -->
+        <action name="maintenance" class="ma.uir.awd.web.action.agent.MaintenanceAction" method="index">
+            <result>/WEB-INF/views/agent/maintenance.jsp</result>
+        </action>
+        <action name="maintenanceDebut" class="ma.uir.awd.web.action.agent.MaintenanceAction" method="debut">
+            <result name="input">/WEB-INF/views/agent/maintenance.jsp</result>
+            <result type="redirectAction">
+                <param name="actionName">maintenance</param>
+                <param name="id">${id}</param>
+            </result>
+        </action>
+        <action name="maintenanceSave" class="ma.uir.awd.web.action.agent.MaintenanceAction" method="save">
+            <result name="input">/WEB-INF/views/agent/maintenance.jsp</result>
+            <result type="redirectAction">
+                <param name="actionName">maintenance</param>
+                <param name="id">${id}</param>
+            </result>
         </action>
     </package>
 

@@ -19,12 +19,10 @@ public class CategorieDaoImpl extends GenericDaoImpl<Categorie> implements ICate
 
     @Override
     public long countVehicules(Long idCategorie) {
-        // SQL natif tant que l'entité Vehicule n'existe pas.
-        // À remplacer par : select count(v) from Vehicule v where v.categorie.id = :id
-        Number n = (Number) session()
-                .createNativeQuery("SELECT COUNT(*) FROM vehicule WHERE id_categorie = :id")
+        // Tous les véhicules comptent, même désactivés : la clé étrangère les protège aussi.
+        return session()
+                .createQuery("select count(v) from Vehicule v where v.categorie.id = :id", Long.class)
                 .setParameter("id", idCategorie)
-                .getSingleResult();
-        return n.longValue();
+                .uniqueResult();
     }
 }

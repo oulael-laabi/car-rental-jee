@@ -47,11 +47,14 @@ public class CategorieAction extends ActionSupport {
     }
 
     public String save() {
-        Categorie c = (id == null) ? new Categorie() : categorieMetier.trouver(id);
-        if (c == null) {
+        if (id != null && categorieMetier.trouver(id) == null) {
             addActionError("Catégorie introuvable.");
             return INPUT;
         }
+        // Objet neuf (avec l'id en cas de modification) : on ne modifie JAMAIS l'entité chargée avant l'appel
+        // métier, sinon un refus (ex. doublon) laisserait Hibernate enregistrer quand même la modification.
+        Categorie c = new Categorie();
+        c.setId(id);
         c.setLibelle(libelle);
         try {
             categorieMetier.enregistrer(c);
