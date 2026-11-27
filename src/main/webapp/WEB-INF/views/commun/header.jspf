@@ -31,15 +31,18 @@
                     <a href="${ctx}/agent/equipements">Équipements</a>
                     <a href="${ctx}/recherche">Recherche</a>
                     <a href="${ctx}/agent/accueil">Espace agent</a>
+                    <a href="${ctx}/agent/locations">Locations</a>
                 </c:when>
                 <c:when test="${moi.role == 'AGENT'}">
                     <a href="${ctx}/agent/accueil">Accueil</a>
                     <a href="${ctx}/agent/vehicules">Véhicules</a>
                     <a href="${ctx}/agent/equipements">Équipements</a>
                     <a href="${ctx}/recherche">Recherche</a>
+                    <a href="${ctx}/agent/locations">Départs / retours</a>
                 </c:when>
                 <c:otherwise>
                     <a href="${ctx}/client/accueil">Mon espace</a>
+                    <a href="${ctx}/client/reservations">Mes réservations</a>
                     <a href="${ctx}/recherche">Catalogue</a>
                 </c:otherwise>
             </c:choose>

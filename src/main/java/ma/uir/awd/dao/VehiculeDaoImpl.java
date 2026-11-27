@@ -15,18 +15,18 @@ import ma.uir.awd.model.Vehicule;
 public class VehiculeDaoImpl extends GenericDaoImpl<Vehicule> implements IVehiculeDao {
 
     /**
-     * Réservations non annulées qui chevauchent [:debut, :fin] (jours inclus aux deux bouts).
-     * Fin d'occupation : date_fin prévue ; prolongée jusqu'au retour réel si la location s'est terminée en retard ;
-     * si la location est encore en cours, au moins jusqu'à :aujourdhui (le véhicule n'est pas encore revenu).
-     * SQL natif tant que l'entité Reservation n'est pas mappée (bloc B) : à remplacer ensuite par du HQL.
+     * HQL : réservations non annulées qui chevauchent [:debut, :fin] (jours inclus aux deux bouts).
+     * Fin d'occupation = date_fin prévue ; prolongée jusqu'au retour réel si la location s'est
+     * terminée en retard ; si la location est encore en cours, au moins jusqu'à :aujourdhui
+     * (même règle que l'ancien SQL natif GREATEST(...), traduite en HQL).
      */
-    private static final String SQL_OCCUPES =
-            "SELECT DISTINCT r.id_vehicule FROM reservation r "
-            + "LEFT JOIN location l ON l.id_reservation = r.id "
-            + "WHERE r.statut <> 'ANNULEE' AND r.date_debut <= :fin "
-            + "AND CASE WHEN l.id IS NULL THEN r.date_fin "
-            + "         WHEN l.date_retour_reelle IS NULL THEN GREATEST(r.date_fin, :aujourdhui) "
-            + "         ELSE GREATEST(r.date_fin, DATE(l.date_retour_reelle)) END >= :debut";
+    private static final String HQL_OCCUPES =
+            "select distinct r.vehicule.id from Reservation r "
+            + "left join r.location l "
+            + "where r.statut <> :annulee and r.dateDebut <= :fin "
+            + "and (r.dateFin >= :debut "
+            + "  or (l is not null and l.dateRetourReelle is null and :aujourdhui >= :debut) "
+            + "  or (l.dateRetourReelle is not null and function('date', l.dateRetourReelle) >= :debut))";
 
     public VehiculeDaoImpl() {
         super(Vehicule.class);
@@ -100,26 +100,25 @@ public class VehiculeDaoImpl extends GenericDaoImpl<Vehicule> implements IVehicu
 
     @Override
     public Set<Long> findIdsOccupes(LocalDate debut, LocalDate fin, LocalDate aujourdhui) {
-        @SuppressWarnings("unchecked")
-        List<Number> ids = session().createNativeQuery(SQL_OCCUPES)
+        List<Long> ids = session().createQuery(HQL_OCCUPES, Long.class)
+                .setParameter("annulee", ma.uir.awd.model.StatutReservation.ANNULEE)
                 .setParameter("debut", debut)
                 .setParameter("fin", fin)
                 .setParameter("aujourdhui", aujourdhui)
                 .getResultList();
-        Set<Long> resultat = new HashSet<>();
-        for (Number n : ids) {
-            resultat.add(n.longValue());
-        }
-        return resultat;
+        return new HashSet<>(ids);
     }
 
     @Override
     public boolean estOccupe(Long idVehicule, LocalDate debut, LocalDate fin, LocalDate aujourdhui) {
-        return !session().createNativeQuery(SQL_OCCUPES + " AND r.id_vehicule = :idVehicule")
+        String hql = HQL_OCCUPES + " and r.vehicule.id = :idVehicule";
+        return !session().createQuery(hql, Long.class)
+                .setParameter("annulee", ma.uir.awd.model.StatutReservation.ANNULEE)
                 .setParameter("debut", debut)
                 .setParameter("fin", fin)
                 .setParameter("aujourdhui", aujourdhui)
                 .setParameter("idVehicule", idVehicule)
+                .setMaxResults(1)
                 .getResultList().isEmpty();
     }
 }

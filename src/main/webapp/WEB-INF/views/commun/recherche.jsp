@@ -88,7 +88,29 @@
                             <fmt:formatNumber value="${v.kilometrage}" maxFractionDigits="0"/> km &middot;
                             <span class="statut statut-${v.statut}"><c:out value="${v.statut}"/></span></p>
                     </c:if>
-                    <%-- B3 (réservation) : ajouter ici le bouton « Réserver » avec ${v.id}, ${debut} et ${fin} --%>
+                    <c:if test="${not empty moi and moi.role == 'CLIENT'}">
+                        <c:choose>
+                            <c:when test="${avecPeriode}">
+                                <form action="${ctx}/client/reserver" method="post" class="booking-form">
+                                    <input type="hidden" name="idVehicule" value="${v.id}">
+                                    <input type="hidden" name="debut" value="${debut}">
+                                    <input type="hidden" name="fin" value="${fin}">
+                                    <p><strong>Équipements optionnels</strong></p>
+                                    <c:forEach var="e" items="${equipements}">
+                                        <label class="check-option"><input type="checkbox" name="idsEquipements" value="${e.id}">
+                                            <c:out value="${e.libelle}"/> (+<fmt:formatNumber value="${e.prixJournalier}" minFractionDigits="2"/> MAD/jour)</label>
+                                    </c:forEach>
+                                    <button type="submit" class="btn">Réserver ce véhicule</button>
+                                </form>
+                            </c:when>
+                            <c:otherwise>
+                                <p class="muted">Choisissez les dates de départ et de retour pour réserver.</p>
+                            </c:otherwise>
+                        </c:choose>
+                    </c:if>
+                    <c:if test="${empty moi}">
+                        <p><a class="btn btn-secondary" href="${ctx}/login">Connectez-vous pour réserver</a></p>
+                    </c:if>
                 </div>
             </article>
         </c:forEach>

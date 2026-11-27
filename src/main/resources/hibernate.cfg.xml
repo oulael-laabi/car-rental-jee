@@ -28,6 +28,11 @@
         <mapping class="ma.uir.awd.model.Vehicule"/>
         <mapping class="ma.uir.awd.model.Maintenance"/>
         <mapping class="ma.uir.awd.model.Equipement"/>
-        <!-- Rayane : Reservation, Location, Facture -->
+        <!-- Dina : cycle de réservation, location et facturation -->
+        <mapping class="ma.uir.awd.model.Reservation"/>
+        <mapping class="ma.uir.awd.model.ReservationEquipement"/>
+        <mapping class="ma.uir.awd.model.Location"/>
+        <mapping class="ma.uir.awd.model.Facture"/>
+        <mapping class="ma.uir.awd.model.Parametre"/>
     </session-factory>
 </hibernate-configuration>

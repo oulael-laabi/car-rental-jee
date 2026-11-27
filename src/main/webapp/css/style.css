@@ -73,3 +73,18 @@ section.card h2 { margin-top:0; }
 .vcard-body p { margin:.3rem 0; }
 .prix { font-weight:700; font-size:1.1rem; }
 select { background:#fff; }
+
+/* Réservations, départs et retours (Bloc B) */
+.btn-danger { background:var(--danger); color:#fff; border:0; border-radius:6px; padding:.45rem .8rem; cursor:pointer; }
+.booking-form { margin-top:.8rem; padding:.8rem; background:#f9fafb; border:1px solid var(--line); border-radius:8px; }
+.check-option { display:flex; align-items:center; gap:.45rem; margin:.35rem 0; font-weight:400; }
+.check-option input { width:auto; }
+.inline-form { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem; min-width:250px; }
+.inline-form label { min-width:110px; margin:.2rem 0; font-size:.85rem; }
+.inline-form input { min-width:90px; }
+table { width:100%; border-collapse:collapse; background:var(--card); }
+th, td { padding:.65rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+th { background:#f9fafb; white-space:nowrap; }
+.statut-CONFIRMEE { background:#dbeafe; color:#1d4ed8; }
+.statut-ANNULEE { background:#fee2e2; color:var(--danger); }
+.statut-CONVERTIE { background:#dcfce7; color:var(--ok); }

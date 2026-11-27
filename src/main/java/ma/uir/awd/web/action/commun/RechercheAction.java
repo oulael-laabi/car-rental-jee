@@ -12,6 +12,8 @@ import com.opensymphony.xwork2.ActionSupport;
 
 import ma.uir.awd.metier.CategorieMetierImpl;
 import ma.uir.awd.metier.ICategorieMetier;
+import ma.uir.awd.metier.IEquipementMetier;
+import ma.uir.awd.metier.EquipementMetierImpl;
 import ma.uir.awd.metier.IVehiculeMetier;
 import ma.uir.awd.metier.MetierException;
 import ma.uir.awd.metier.VehiculeMetierImpl;
@@ -19,6 +21,7 @@ import ma.uir.awd.model.Boite;
 import ma.uir.awd.model.Carburant;
 import ma.uir.awd.model.Categorie;
 import ma.uir.awd.model.CritereRecherche;
+import ma.uir.awd.model.Equipement;
 import ma.uir.awd.model.Vehicule;
 
 /**
@@ -32,6 +35,7 @@ public class RechercheAction extends ActionSupport {
 
     private final IVehiculeMetier vehiculeMetier = new VehiculeMetierImpl();
     private final ICategorieMetier categorieMetier = new CategorieMetierImpl();
+    private final IEquipementMetier equipementMetier = new EquipementMetierImpl();
 
     private String categorieId;
     private String carburant;
@@ -135,6 +139,8 @@ public class RechercheAction extends ActionSupport {
     }
 
     public String getAujourdhui() { return LocalDate.now().toString(); }
+
+    public List<Equipement> getEquipements() { return equipementMetier.lister(); }
 
     public List<Categorie> getCategories() {
         if (categories == null) {

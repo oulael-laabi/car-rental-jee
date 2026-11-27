@@ -12,5 +12,6 @@
 
         <button type="submit" class="btn">Se connecter</button>
     </s:form>
+    <p class="muted">Pas encore de compte ? <a href="${ctx}/inscription">Créer un compte client</a></p>
 </section>
 <%@ include file="/WEB-INF/views/commun/footer.jspf" %>

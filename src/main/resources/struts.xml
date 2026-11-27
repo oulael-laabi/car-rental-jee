@@ -31,6 +31,13 @@
         <action name="login" class="ma.uir.awd.web.action.auth.LoginAction" method="form">
             <result name="input">/WEB-INF/views/auth/login.jsp</result>
         </action>
+        <action name="inscription" class="ma.uir.awd.web.action.auth.InscriptionAction" method="form">
+            <result name="input">/WEB-INF/views/auth/inscription.jsp</result>
+        </action>
+        <action name="inscrire" class="ma.uir.awd.web.action.auth.InscriptionAction" method="inscrire">
+            <result name="input">/WEB-INF/views/auth/inscription.jsp</result>
+            <result name="success">/WEB-INF/views/auth/login.jsp</result>
+        </action>
         <action name="doLogin" class="ma.uir.awd.web.action.auth.LoginAction" method="login">
             <result name="input">/WEB-INF/views/auth/login.jsp</result>
             <result name="ADMIN" type="redirectAction"><param name="namespace">/admin</param><param name="actionName">accueil</param></result>
@@ -58,7 +65,7 @@
                 <param name="status">404</param>
             </result>
         </action>
-        <!-- Rayane / Dina : recherche publique de véhicules, inscription client... -->
+        <!-- Inscription publique : création d'un compte CLIENT uniquement. -->
     </package>
 
     <!-- ============ Administrateur (Oula) ============ -->
@@ -159,6 +166,19 @@
                 <param name="id">${id}</param>
             </result>
         </action>
+
+        <!-- B4-B6 : départ, retour, facture et historique des locations -->
+        <action name="locations" class="ma.uir.awd.web.action.agent.LocationAction" method="index">
+            <result>/WEB-INF/views/agent/locations.jsp</result>
+        </action>
+        <action name="depart" class="ma.uir.awd.web.action.agent.LocationAction" method="depart">
+            <result name="input">/WEB-INF/views/agent/locations.jsp</result>
+            <result>/WEB-INF/views/agent/locations.jsp</result>
+        </action>
+        <action name="retour" class="ma.uir.awd.web.action.agent.LocationAction" method="retour">
+            <result name="input">/WEB-INF/views/agent/locations.jsp</result>
+            <result>/WEB-INF/views/agent/locations.jsp</result>
+        </action>
     </package>
 
     <!-- ============ Client (Rayane : réservations, factures) ============ -->
@@ -173,6 +193,16 @@
 
         <action name="accueil">
             <result>/WEB-INF/views/client/accueil.jsp</result>
+        </action>
+        <action name="reservations" class="ma.uir.awd.web.action.client.ReservationAction" method="list">
+            <result>/WEB-INF/views/client/reservations.jsp</result>
+        </action>
+        <action name="reserver" class="ma.uir.awd.web.action.client.ReservationAction" method="reserver">
+            <result name="input">/WEB-INF/views/client/reservations.jsp</result>
+            <result>/WEB-INF/views/client/reservations.jsp</result>
+        </action>
+        <action name="annuler" class="ma.uir.awd.web.action.client.ReservationAction" method="annuler">
+            <result>/WEB-INF/views/client/reservations.jsp</result>
         </action>
     </package>
 </struts>

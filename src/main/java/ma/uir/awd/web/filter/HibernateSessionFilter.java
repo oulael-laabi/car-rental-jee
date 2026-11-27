@@ -29,12 +29,15 @@ public class HibernateSessionFilter implements Filter {
         Transaction tx = sf.getCurrentSession().beginTransaction();
         try {
             chain.doFilter(request, response);
+            // Une action peut avoir annulé puis rouvert la transaction : on termine la transaction courante.
+            tx = sf.getCurrentSession().getTransaction();
             if (tx.getStatus() == TransactionStatus.MARKED_ROLLBACK) {
                 tx.rollback();
             } else if (tx.getStatus() == TransactionStatus.ACTIVE) {
                 tx.commit();
             }
         } catch (RuntimeException | IOException | ServletException e) {
+            tx = sf.getCurrentSession().getTransaction();
             if (tx.isActive()) {
                 tx.rollback();
             }
