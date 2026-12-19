@@ -33,31 +33,6 @@ skinparam legend {
   BackgroundColor #FFFFFF
   BorderColor #9CA3AF
 }
-skinparam class<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-skinparam class<<aVenirNouvelle>> {
-  BackgroundColor #F3F4F6
-  BorderColor #15803d
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-skinparam interface<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  FontColor #4B5563
-}
-skinparam enum<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-hide <<aVenir>> stereotype
-hide <<aVenirNouvelle>> stereotype
 hide empty members
 left to right direction
 
@@ -67,43 +42,6 @@ interface "IGenericDao<T>" as IGenericDao {
   +save(entite: T)
   +update(entite: T): T
   +delete(entite: T)
-}
-
-interface ICategorieDao {
-  +findByLibelle(libelle: String): Categorie
-  +countVehicules(idCategorie: Long): long
-}
-interface IUtilisateurDao {
-  +findByEmail(email: String): Utilisateur
-}
-interface IVehiculeDao {
-  +findActifs(): List<Vehicule>
-  +findByImmatriculation(immatriculation: String): Vehicule
-  +rechercher(critere: CritereRecherche, idsExclus: Collection<Long>): List<Vehicule>
-  +findIdsOccupes(debut: LocalDate, fin: LocalDate, aujourdhui: LocalDate): Set<Long>
-  +estOccupe(idVehicule: Long, debut: LocalDate, fin: LocalDate, aujourdhui: LocalDate): boolean
-}
-interface IMaintenanceDao {
-  +findByVehicule(idVehicule: Long): List<Maintenance>
-}
-interface IEquipementDao {
-  +findByLibelle(libelle: String): Equipement
-  +countUtilisations(idEquipement: Long): long
-}
-
-class CategorieDaoImpl
-class UtilisateurDaoImpl
-class VehiculeDaoImpl
-class MaintenanceDaoImpl
-class EquipementDaoImpl
-
-package "À écrire (bloc B)" as BLOCB {
-  interface IReservationDao <<aVenir>>
-  interface ILocationDao <<aVenir>>
-  interface IFactureDao <<aVenir>>
-  class ReservationDaoImpl <<aVenir>>
-  class LocationDaoImpl <<aVenir>>
-  class FactureDaoImpl <<aVenir>>
 }
 
 abstract class "GenericDaoImpl<T>" as GenericDaoImpl {
@@ -116,46 +54,128 @@ class HibernateUtil {
   +getSessionFactory(): SessionFactory {static}
 }
 
-class CritereRecherche << DTO >> {
-  -categorieId: Long
-  -carburant: Carburant
-  -boite: Boite
-  -prixMin: BigDecimal
-  -prixMax: BigDecimal
-  -debut: LocalDate
-  -fin: LocalDate
-  +aUnePeriode(): boolean
+package "Flotte" as FLOTTE {
+  interface ICategorieDao {
+    +findByLibelle(libelle: String): Categorie
+    +countVehicules(idCategorie: Long): long
+  }
+  interface IVehiculeDao {
+    +findActifs(): List<Vehicule>
+    +findByImmatriculation(immatriculation: String): Vehicule
+    +rechercher(critere: CritereRecherche, idsExclus: Collection<Long>): List<Vehicule>
+    +findIdsOccupes(debut: LocalDate, fin: LocalDate, aujourdhui: LocalDate): Set<Long>
+    +estOccupe(idVehicule: Long, debut: LocalDate, fin: LocalDate, aujourdhui: LocalDate): boolean
+  }
+  interface IMaintenanceDao {
+    +findByVehicule(idVehicule: Long): List<Maintenance>
+  }
+  interface IEquipementDao {
+    +findByLibelle(libelle: String): Equipement
+    +countUtilisations(idEquipement: Long): long
+  }
+  class CategorieDaoImpl
+  class VehiculeDaoImpl
+  class MaintenanceDaoImpl
+  class EquipementDaoImpl
+  class CritereRecherche << DTO >> {
+    -categorieId: Long
+    -carburant: Carburant
+    -boite: Boite
+    -prixMin: BigDecimal
+    -prixMax: BigDecimal
+    -debut: LocalDate
+    -fin: LocalDate
+    +aUnePeriode(): boolean
+  }
+}
+
+package "Réservations, locations, factures" as CYCLE {
+  interface IReservationDao {
+    +findByClient(idClient: Long): List<Reservation>
+    +findAllWithDetails(): List<Reservation>
+  }
+  interface ILocationDao {
+    +findByReservation(idReservation: Long): Location
+    +findByAgent(idAgent: Long): List<Location>
+    +findAllWithDetails(): List<Location>
+    +findEnCours(): List<Location>
+    +findClotureesPourApprentissage(): List<Location>
+  }
+  interface IFactureDao {
+    +findByLocation(idLocation: Long): Facture
+  }
+  interface IReservationEquipementDao {
+    +save(detail: ReservationEquipement)
+  }
+  class ReservationDaoImpl
+  class LocationDaoImpl
+  class FactureDaoImpl
+  class ReservationEquipementDaoImpl
+}
+
+package "Utilisateurs, paramètres, statistiques, ML" as ADMIN {
+  interface IUtilisateurDao {
+    +findByEmail(email: String): Utilisateur
+    +findByRole(role: Role): List<Utilisateur>
+    +countActifsParRole(role: Role): long
+  }
+  interface IParametreDao {
+    +findValeur(cle: String): String
+    +enregistrerValeur(cle: String, valeur: String)
+  }
+  interface IStatistiqueDao {
+    +chiffreAffairesParMois(depuis: LocalDateTime): List<Object[]>
+    +chiffreAffairesParCategorie(depuis: LocalDateTime): List<Object[]>
+    +countLocationsEnCours(): long
+    +countLocationsEnRetard(aujourdhui: LocalDate): long
+  }
+  interface IEntrainementMlDao {
+    +findDerniers(tache: String, max: int): List<EntrainementMl>
+  }
+  class UtilisateurDaoImpl
+  class ParametreDaoImpl
+  class StatistiqueDaoImpl
+  class EntrainementMlDaoImpl
 }
 
 IGenericDao <|-- ICategorieDao : T = Categorie
-IGenericDao <|-- IUtilisateurDao : T = Utilisateur
 IGenericDao <|-- IVehiculeDao : T = Vehicule
 IGenericDao <|-- IMaintenanceDao : T = Maintenance
 IGenericDao <|-- IEquipementDao : T = Equipement
 IGenericDao <|-- IReservationDao : T = Reservation
 IGenericDao <|-- ILocationDao : T = Location
 IGenericDao <|-- IFactureDao : T = Facture
+IGenericDao <|-- IUtilisateurDao : T = Utilisateur
+IGenericDao <|-- IEntrainementMlDao : T = EntrainementMl
 
 ICategorieDao <|.. CategorieDaoImpl
-IUtilisateurDao <|.. UtilisateurDaoImpl
 IVehiculeDao <|.. VehiculeDaoImpl
 IMaintenanceDao <|.. MaintenanceDaoImpl
 IEquipementDao <|.. EquipementDaoImpl
 IReservationDao <|.. ReservationDaoImpl
 ILocationDao <|.. LocationDaoImpl
 IFactureDao <|.. FactureDaoImpl
+IReservationEquipementDao <|.. ReservationEquipementDaoImpl
+IUtilisateurDao <|.. UtilisateurDaoImpl
+IParametreDao <|.. ParametreDaoImpl
+IStatistiqueDao <|.. StatistiqueDaoImpl
+IEntrainementMlDao <|.. EntrainementMlDaoImpl
 
 CategorieDaoImpl --|> GenericDaoImpl
-UtilisateurDaoImpl --|> GenericDaoImpl
 VehiculeDaoImpl --|> GenericDaoImpl
 MaintenanceDaoImpl --|> GenericDaoImpl
 EquipementDaoImpl --|> GenericDaoImpl
 ReservationDaoImpl --|> GenericDaoImpl
 LocationDaoImpl --|> GenericDaoImpl
 FactureDaoImpl --|> GenericDaoImpl
+UtilisateurDaoImpl --|> GenericDaoImpl
+EntrainementMlDaoImpl --|> GenericDaoImpl
 
 IGenericDao <|.. GenericDaoImpl
 GenericDaoImpl ..> HibernateUtil : session() =\ngetCurrentSession()
+ParametreDaoImpl ..> HibernateUtil
+StatistiqueDaoImpl ..> HibernateUtil
+ReservationEquipementDaoImpl ..> HibernateUtil
 IVehiculeDao ..> CritereRecherche : utilise
 
 note bottom of GenericDaoImpl
@@ -166,9 +186,17 @@ note bottom of GenericDaoImpl
   (setParameter), jamais concaténées.
 end note
 
+note bottom of IStatistiqueDao
+  Pas d'entité propre : requêtes d'agrégation HQL
+  (sum, group by) sur Facture, Location et Categorie.
+  IParametreDao, IStatistiqueDao et
+  IReservationEquipementDao n'héritent donc pas
+  de IGenericDao.
+end note
+
 legend right
-  | classe ou interface pleine : déjà dans le code |
-  | grise : à écrire (bloc B) |
   | T = Categorie, ... : paramètre de type de IGenericDao<T> |
+  | Les implémentations sans flèche vers GenericDaoImpl |
+  | utilisent directement la session de HibernateUtil. |
 endlegend
 @enduml

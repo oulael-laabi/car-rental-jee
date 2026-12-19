@@ -1,6 +1,6 @@
 # Diagrammes UML
 
-Le sujet demande un diagramme de classes avec **les entités, la couche DAO et la couche métier**. Ce dossier en contient quatre,
+Le sujet demande un diagramme de classes avec **les entités, la couche DAO et la couche métier**. Ce dossier en contient cinq,
 générés à partir du code réel du projet (`src/main/java/ma/uir/awd`). Les fichiers sont dans `docs/uml/` :
 chaque diagramme existe en `.puml` (source modifiable), `.png` (pour le rapport) et `.svg` (qui reste net à n'importe quelle taille).
 
@@ -10,24 +10,23 @@ chaque diagramme existe en `.puml` (source modifiable), `.png` (pour le rapport)
 | `01-entites` | Les entités, leurs attributs, les associations avec leurs multiplicités, les énumérations |
 | `02-dao` | `IGenericDao<T>`, les interfaces `I...Dao`, les implémentations `...DaoImpl`, `GenericDaoImpl<T>`, `HibernateUtil` |
 | `03-metier` | Les interfaces `I...Metier`, les implémentations `...MetierImpl` avec les DAO dont elles dépendent, `MetierException` |
+| `04-ml` | Le composant ML (risque de retard) : `IRisqueRetardMetier`, le package `metier.ml` (Weka), les DAO qu'il lit, le fichier du modèle et les actions qui l'appellent |
 
 ![Architecture](uml/00-architecture.png)
 
-## Comment lire les couleurs
+## État
 
-- **Classe pleine** : déjà écrite dans le code.
-- **Classe grise** : à écrire (bloc B : `Reservation`, `Location`, `Facture` et leurs DAO et services ; composant ML). Elle est dessinée
-  d'après `sql/schema.sql` et le guide de l'équipe, pour que le diagramme montre l'application complète.
-- **Texte vert** (diagramme des entités) : colonne ajoutée au schéma le 7 novembre (`utilisateur.date_naissance`, `date_permis`, `actif`,
-  `vehicule.actif`, `reservation.date_annulation`). La bordure verte de `EntrainementMl` signale la table ajoutée.
+Les diagrammes décrivent le code final (blocs A, B et C, mis à jour le 19 décembre 2026) : toutes les classes dessinées existent
+dans `src/main/java/ma/uir/awd`, avec leurs vraies signatures. Les classes sont regroupées par domaine
+(flotte ; réservations, locations, factures ; utilisateurs, paramètres, statistiques, ML).
 
 ![Entités](uml/01-entites.png)
 
 ## Points à connaître pour la soutenance
 
-- **Many-to-many** : `Reservation` et `Equipement` sont reliées par la classe d'association `ReservationEquipement`, qui porte
-  `prixApplique` (le prix figé au moment de la réservation). Si le groupe choisit un `@ManyToMany` « pur » sans cette colonne, ce
-  diagramme est à ajuster (voir le guide de l'équipe).
+- **Many-to-many** : `Reservation.equipements` est un `@ManyToMany` sur la table `reservation_equipement` (colonnes de jointure en
+  lecture seule). L'écriture passe par l'entité d'association `ReservationEquipement` (clé composite `@EmbeddedId`), qui fige le prix
+  du jour dans `prixApplique` : la facture ne change pas si le prix de l'équipement change ensuite.
 - **One-to-many / many-to-one** : `Categorie` 1 → * `Vehicule`, `Vehicule` 1 → * `Maintenance`, `Vehicule` 1 → * `Reservation`.
 - **Une couche ne voit que l'interface de la couche du dessous** : les actions Struts appellent `IVehiculeMetier`, jamais
   `VehiculeMetierImpl` ; les services appellent `IVehiculeDao`. L'implémentation est créée par le constructeur par défaut (voir la note
@@ -40,28 +39,23 @@ chaque diagramme existe en `.puml` (source modifiable), `.png` (pour le rapport)
 
 ![Métier](uml/03-metier.png)
 
+![ML](uml/04-ml.png)
+
 ## Dans le rapport
 
 Insérer les images `.png` (de préférence sur une page en paysage, en pleine largeur) ou les `.svg` si votre traitement de texte les accepte.
-Le diagramme `01-entites` sert de « diagramme de classes des entités » et les deux autres répondent à « DAO » et « couche métier ».
+Le diagramme `01-entites` sert de « diagramme de classes des entités », `02-dao` et `03-metier` répondent à « DAO » et « couche métier », et `04-ml` illustre la section ML.
 Pour le **schéma de la base de données**, la vue *Designer* de phpMyAdmin (base `car_rental`, onglet *More*, puis *Designer*) en donne une
 capture exacte des 11 tables.
 
 ## Mettre à jour les diagrammes
 
-Quand les classes du bloc B et du ML seront écrites :
+Si le code change, modifier le `.puml` concerné puis régénérer les images avec Java (le JDK 17 du projet convient) et
+`plantuml.jar` (<https://github.com/plantuml/plantuml/releases>). L'option `-Playout=smetana` évite d'installer Graphviz :
 
-1. Dans les fichiers `.puml`, retirer `<<aVenir>>` des classes concernées (elles deviennent pleines) et corriger les attributs ou les méthodes
-   si le code final diffère du schéma.
-2. Régénérer les images, avec Java (le JDK 17 du projet convient) et le fichier `plantuml-<version>.jar` téléchargé sur
-   <https://github.com/plantuml/plantuml/releases> (nécessite aussi Graphviz) :
+```
+java -jar plantuml.jar -Playout=smetana -tpng docs/uml/*.puml
+java -jar plantuml.jar -Playout=smetana -tsvg docs/uml/*.puml
+```
 
-   ```
-   java -jar plantuml.jar -tpng docs/uml/*.puml
-   java -jar plantuml.jar -tsvg docs/uml/*.puml
-   ```
-
-   Autre possibilité sans rien installer : coller le contenu d'un `.puml` sur <https://www.plantuml.com/plantuml> et télécharger l'image,
-   ou utiliser l'extension « PlantUML » de VS Code.
-3. Si votre diagramme fait en cours est différent (autre notation, autre outil), gardez-le et reportez-y : les couches DAO et métier,
-   les colonnes vertes, et les classes ajoutées depuis.
+Autre possibilité : l'extension « PlantUML » de VS Code.

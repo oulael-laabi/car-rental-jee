@@ -33,31 +33,6 @@ skinparam legend {
   BackgroundColor #FFFFFF
   BorderColor #9CA3AF
 }
-skinparam class<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-skinparam class<<aVenirNouvelle>> {
-  BackgroundColor #F3F4F6
-  BorderColor #15803d
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-skinparam interface<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  FontColor #4B5563
-}
-skinparam enum<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-hide <<aVenir>> stereotype
-hide <<aVenirNouvelle>> stereotype
 hide empty members
 left to right direction
 skinparam rectangle {
@@ -70,14 +45,14 @@ actor "Navigateur\n(admin, agent, client)" as U
 database "MySQL\ncar_rental" as DB
 
 package "ma.uir.awd.web  (présentation : Struts 2, JSP, JSTL)" as WEB {
-  rectangle "Actions Struts 2\nLoginAction, CategorieAction, VehiculeAction,\nEquipementAction, MaintenanceAction,\nRechercheAction, VehiculePhotoAction\n+ actions du bloc B" as ACT #E0ECFF
+  rectangle "Actions Struts 2 (une par écran)\nauth : LoginAction, InscriptionAction\nadmin : UtilisateurAction, CategorieAction, ParametreAction,\n  TableauDeBordAction, MlAction\nagent : VehiculeAction, EquipementAction, MaintenanceAction,\n  LocationAction\nclient : ReservationAction\ncommun : RechercheAction, VehiculePhotoAction" as ACT #E0ECFF
   rectangle "Vues JSP + JSTL\n(aucun scriptlet)" as JSP
-  rectangle "Filtres et intercepteurs\nAuthInterceptor : accès par rôle\nHibernateSessionFilter : une transaction par requête\nPhotoStockage : photos hors de l'application" as TRANSV
+  rectangle "Filtres, intercepteur, écouteur\nAuthInterceptor : accès par rôle\nHibernateSessionFilter : une transaction par requête\nModeleMlListener : charge le modèle ML au démarrage\nPhotoStockage : photos hors de l'application" as TRANSV
 }
 
 package "ma.uir.awd.metier  (règles de gestion, ML)" as METIER {
-  rectangle "Interfaces I...Metier\nICategorieMetier, IVehiculeMetier, ..." as IM #E0ECFF
-  rectangle "Implémentations ...MetierImpl\nconflits, statuts, facture, ML\nlèvent MetierException" as MI
+  rectangle "Interfaces I...Metier\nflotte : ICategorieMetier, IVehiculeMetier,\n  IMaintenanceMetier, IEquipementMetier\nlocation : IReservationMetier, ILocationMetier, IFactureMetier\nadmin : IUtilisateurMetier, IParametreMetier,\n  IStatistiqueMetier, IRisqueRetardMetier (ML)" as IM #E0ECFF
+  rectangle "Implémentations ...MetierImpl\nconflits, statuts, facture, statistiques\n+ package metier.ml (Weka)\nlèvent MetierException" as MI
 }
 
 package "ma.uir.awd.dao  (accès aux données : Hibernate)" as DAO {
@@ -86,7 +61,7 @@ package "ma.uir.awd.dao  (accès aux données : Hibernate)" as DAO {
 }
 
 package "ma.uir.awd.model  (entités)" as MODEL {
-  rectangle "Utilisateur, Categorie, Vehicule, Maintenance,\nEquipement, Reservation, Location, Facture, ...\nénumérations et CritereRecherche\n\nLes entités circulent entre toutes les couches." as ENT
+  rectangle "11 entités : Utilisateur, Categorie, Vehicule, Maintenance,\nEquipement, Reservation, ReservationEquipement, Location,\nFacture, Parametre, EntrainementMl\n+ énumérations et objets de résultat (TableauDeBord,\nPredictionRisque...)\n\nLes entités circulent entre toutes les couches." as ENT
 }
 
 U --> ACT : requête HTTP

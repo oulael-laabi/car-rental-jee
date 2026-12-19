@@ -1,0 +1,167 @@
+@startuml 04-ml
+title Composant ML : risque de retard (ma.uir.awd.metier.ml)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 160
+skinparam roundCorner 6
+skinparam ArrowColor #374151
+skinparam ArrowFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+  HeaderBackgroundColor #E0ECFF
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B45309
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+hide empty members
+top to bottom direction
+
+package "ma.uir.awd.web" as WEB {
+  class LocationAction <<agent>>
+  class MlAction <<admin>>
+  class ModeleMlListener <<démarrage>>
+}
+
+package "ma.uir.awd.metier" as METIER {
+  interface IRisqueRetardMetier {
+    +preparerModele()
+    +predire(reservation: Reservation): PredictionRisque
+    +predire(reservations: List<Reservation>): Map<Long, PredictionRisque>
+    +entrainer(): EntrainementMl
+    +historique(max: int): List<EntrainementMl>
+    +verifierMotifs(): List<VerificationMotif>
+    +descriptionModele(): String
+  }
+  class RisqueRetardMetierImpl {
+    -locationDao: ILocationDao
+    -entrainementDao: IEntrainementMlDao
+    -MODELE_EN_SERVICE: AtomicReference<ModeleRisqueRetard> {static}
+  }
+
+  package "ma.uir.awd.metier.ml" as ML {
+    class Caracteristiques {
+      +age: double
+      +anciennetePermis: double
+      +dureePrevue: double
+      +nbEquipements: double
+      +tarifJournalier: double
+      +categorie: String
+      +de(r: Reservation): Caracteristiques {static}
+      +estEnRetard(l: Location): boolean {static}
+    }
+    class EntraineurRisqueRetard {
+      +ALGORITHME: String {static}
+      +PART_APPRENTISSAGE: double = 0.8 {static}
+      +MINIMUM_LOCATIONS: int = 100 {static}
+      +decouper(locations: List<Location>): Decoupage {static}
+      +entrainer(locations: List<Location>): Resultat {static}
+    }
+    class ModeleRisqueRetard <<Serializable>> {
+      -classifieur: weka.Classifier
+      -entete: weka.Instances
+      -seuil: double
+      -tauxReference: double
+      -dateEntrainement: LocalDateTime
+      +probabilite(c: Caracteristiques): double
+      +predire(c: Caracteristiques): PredictionRisque
+    }
+    class Metriques {
+      +auc(scores, positifs): double {static}
+      +confusion(scores, positifs, seuil): int[] {static}
+      +precision(c): double {static}
+      +rappel(c): double {static}
+      +f1(c): double {static}
+      +meilleurSeuil(scores, positifs): double {static}
+    }
+    class StockageModele {
+      +NOM_FICHIER: String = "risque-retard.model" {static}
+      +enregistrer(modele: ModeleRisqueRetard): Path {static}
+      +charger(): ModeleRisqueRetard {static}
+    }
+  }
+}
+
+package "ma.uir.awd.model (résultats)" as MODEL {
+  class PredictionRisque {
+    -probabilite: double
+    -niveau: NiveauRisque
+    -tauxMoyen: double
+  }
+  enum NiveauRisque {
+    FAIBLE
+    ELEVE
+  }
+  class VerificationMotif {
+    -motif: String
+    -groupe: String
+    -nb: int
+    -tauxObserve: double
+    -risqueMoyenPredit: double
+  }
+  class EntrainementMl <<entité>>
+}
+
+package "ma.uir.awd.dao" as DAO {
+  interface ILocationDao {
+    +findClotureesPourApprentissage(): List<Location>
+  }
+  interface IEntrainementMlDao {
+    +findDerniers(tache: String, max: int): List<EntrainementMl>
+  }
+}
+
+class "risque-retard.model\n(dossier car-rental-ml\ndu compte utilisateur)" as FICHIER <<fichier>>
+
+LocationAction --> IRisqueRetardMetier : predire() : badge\nde risque au départ
+MlAction --> IRisqueRetardMetier : entrainer(), historique(),\nverifierMotifs()
+ModeleMlListener --> IRisqueRetardMetier : preparerModele()\nau démarrage de Tomcat
+IRisqueRetardMetier <|.. RisqueRetardMetierImpl
+RisqueRetardMetierImpl --> ILocationDao : données\nd'apprentissage
+RisqueRetardMetierImpl --> IEntrainementMlDao : enregistre\nles métriques
+RisqueRetardMetierImpl ..> EntraineurRisqueRetard
+RisqueRetardMetierImpl ..> StockageModele
+RisqueRetardMetierImpl ..> ModeleRisqueRetard : modèle en service
+EntraineurRisqueRetard ..> Caracteristiques
+EntraineurRisqueRetard ..> Metriques
+EntraineurRisqueRetard ..> ModeleRisqueRetard : crée
+StockageModele ..> FICHIER : sérialise /\nrecharge
+ModeleRisqueRetard ..> PredictionRisque : produit
+PredictionRisque --> NiveauRisque
+RisqueRetardMetierImpl ..> VerificationMotif
+RisqueRetardMetierImpl ..> EntrainementMl
+
+note bottom of EntraineurRisqueRetard
+  Tâche : classification « la location finira-t-elle en retard ? »
+  Données : locations clôturées lues en base par le DAO.
+  Découpage chronologique : 80 % les plus anciennes = apprentissage,
+  20 % les plus récentes = test (jamais vues).
+  Modèle : régression logistique Weka. Baseline : classe majoritaire
+  « jamais en retard » (AUC 0,5, F1 0). Métriques : AUC, F1, précision, rappel.
+end note
+
+note bottom of ModeleMlListener
+  Le modèle est entraîné une fois puis enregistré dans un fichier
+  et rechargé au démarrage : il n'est jamais réentraîné à chaque
+  requête. L'administrateur relance l'entraînement depuis la page ML.
+end note
+@enduml

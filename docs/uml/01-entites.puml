@@ -33,31 +33,6 @@ skinparam legend {
   BackgroundColor #FFFFFF
   BorderColor #9CA3AF
 }
-skinparam class<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-skinparam class<<aVenirNouvelle>> {
-  BackgroundColor #F3F4F6
-  BorderColor #15803d
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-skinparam interface<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  FontColor #4B5563
-}
-skinparam enum<<aVenir>> {
-  BackgroundColor #F3F4F6
-  BorderColor #9CA3AF
-  HeaderBackgroundColor #E5E7EB
-  FontColor #4B5563
-}
-hide <<aVenir>> stereotype
-hide <<aVenirNouvelle>> stereotype
 hide empty members
 left to right direction
 
@@ -81,7 +56,7 @@ enum StatutVehicule {
   LOUE
   MAINTENANCE
 }
-enum StatutReservation <<aVenir>> {
+enum StatutReservation {
   CONFIRMEE
   ANNULEE
   CONVERTIE
@@ -95,9 +70,9 @@ class Utilisateur {
   -motDePasse: String
   -role: Role
   -telephone: String
-  <color:#15803d>-dateNaissance: LocalDate</color>
-  <color:#15803d>-datePermis: LocalDate</color>
-  <color:#15803d>-actif: boolean</color>
+  -dateNaissance: LocalDate
+  -datePermis: LocalDate
+  -actif: boolean
   -dateCreation: LocalDateTime
   +getNomComplet(): String
 }
@@ -119,7 +94,7 @@ class Vehicule {
   -kilometrage: int
   -photo: String
   -statut: StatutVehicule
-  <color:#15803d>-actif: boolean</color>
+  -actif: boolean
   +getLibelle(): String
 }
 
@@ -137,22 +112,23 @@ class Equipement {
   -prixJournalier: BigDecimal
 }
 
-class Reservation <<aVenir>> {
+class Reservation {
   -id: Long
   -dateDebut: LocalDate
   -dateFin: LocalDate
   -statut: StatutReservation
   -dateCreation: LocalDateTime
-  <color:#15803d>-dateAnnulation: LocalDateTime</color>
+  -dateAnnulation: LocalDateTime
 }
 
-class ReservationEquipement <<aVenir>> {
+class ReservationEquipement {
+  -id: ReservationEquipementId
   -prixApplique: BigDecimal
-  ..clé composite..
-  réservation + équipement
+  ..clé composite (@EmbeddedId)..
+  reservationId + equipementId
 }
 
-class Location <<aVenir>> {
+class Location {
   -id: Long
   -dateDepart: LocalDateTime
   -dateRetourPrevue: LocalDate
@@ -163,7 +139,7 @@ class Location <<aVenir>> {
   -niveauCarburantRetour: Integer
 }
 
-class Facture <<aVenir>> {
+class Facture {
   -id: Long
   -montantHt: BigDecimal
   -tva: BigDecimal
@@ -172,14 +148,14 @@ class Facture <<aVenir>> {
   -dateEmission: LocalDateTime
 }
 
-class Parametre <<aVenir>> {
-  -cle: String
+class Parametre {
+  -cle: String {id}
   -valeur: String
-  ..exemples..
+  ..valeurs..
   TAUX_TVA, TAUX_PENALITE_RETARD
 }
 
-class EntrainementMl <<aVenirNouvelle>> {
+class EntrainementMl {
   -id: Long
   -dateExecution: LocalDateTime
   -tache: String
@@ -187,6 +163,13 @@ class EntrainementMl <<aVenirNouvelle>> {
   -metrique: String
   -scoreModele: BigDecimal
   -scoreBaseline: BigDecimal
+  -f1Modele: BigDecimal
+  -f1Baseline: BigDecimal
+  -precisionModele: BigDecimal
+  -rappelModele: BigDecimal
+  -seuil: BigDecimal
+  -tauxRetardTest: BigDecimal
+  -decoupage: String
   -nbTrain: int
   -nbTest: int
   -cheminModele: String
@@ -196,10 +179,10 @@ Categorie "1" <-- "0..*" Vehicule : categorie
 Vehicule "1" o-- "0..*" Maintenance : maintenances
 Utilisateur "1" <-- "0..*" Reservation : client
 Vehicule "1" <-- "0..*" Reservation : vehicule
-Reservation "1" -- "0..1" Location : réservation
+Reservation "1" -- "0..1" Location : reservation / location
 Utilisateur "1" <-- "0..*" Location : agent
-Location "1" -- "0..1" Facture : location
-Reservation "0..*" -- "0..*" Equipement : équipements choisis
+Location "1" -- "0..1" Facture : location / facture
+Reservation "0..*" -- "0..*" Equipement : equipements\n(@ManyToMany)
 (Reservation, Equipement) .. ReservationEquipement
 
 Utilisateur ..> Role
@@ -221,11 +204,19 @@ note bottom of Utilisateur
   ancienneté du permis).
 end note
 
-legend right
-  |= Légende |
-  | classe pleine : déjà dans le code |
-  | <#F3F4F6> classe grise : à écrire (bloc B, ML), d'après sql/schema.sql |
-  | <color:#15803d>texte vert</color> : colonne ajoutée au schéma le 7 novembre (bordure verte : table ajoutée) |
-  | Many-to-many Reservation / Equipement : classe d'association ReservationEquipement (porte prixApplique) |
-endlegend
+note bottom of ReservationEquipement
+  Table reservation_equipement.
+  Reservation.equipements (@ManyToMany, lecture)
+  donne directement les équipements choisis ;
+  ReservationEquipement écrit la ligne et fige
+  le prix du jour de la réservation (prixApplique).
+end note
+
+note bottom of EntrainementMl
+  Une ligne par entraînement du modèle :
+  métriques du modèle et de la baseline
+  affichées à l'administrateur (page ML).
+  Parametre et EntrainementMl sont
+  indépendantes des autres tables.
+end note
 @enduml
