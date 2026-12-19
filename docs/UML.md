@@ -1,6 +1,6 @@
 # Diagrammes UML
 
-Le sujet demande un diagramme de classes avec **les entités, la couche DAO et la couche métier**. Ce dossier en contient cinq,
+Le sujet demande un diagramme de classes avec **les entités, la couche DAO et la couche métier**. Ce dossier en contient cinq, plus le schéma de la base de données,
 générés à partir du code réel du projet (`src/main/java/ma/uir/awd`). Les fichiers sont dans `docs/uml/` :
 chaque diagramme existe en `.puml` (source modifiable), `.png` (pour le rapport) et `.svg` (qui reste net à n'importe quelle taille).
 
@@ -10,6 +10,7 @@ chaque diagramme existe en `.puml` (source modifiable), `.png` (pour le rapport)
 | `01-entites` | Les entités, leurs attributs, les associations avec leurs multiplicités, les énumérations |
 | `02-dao` | `IGenericDao<T>`, les interfaces `I...Dao`, les implémentations `...DaoImpl`, `GenericDaoImpl<T>`, `HibernateUtil` |
 | `03-metier` | Les interfaces `I...Metier`, les implémentations `...MetierImpl` avec les DAO dont elles dépendent, `MetierException` |
+| `05-schema-bd` | Le schéma de la base MySQL `car_rental` : les 11 tables, leurs colonnes et types, clés primaires et étrangères (d'après `sql/schema.sql`) |
 | `04-ml` | Le composant ML (risque de retard) : `IRisqueRetardMetier`, le package `metier.ml` (Weka), les DAO qu'il lit, le fichier du modèle et les actions qui l'appellent |
 
 ![Architecture](uml/00-architecture.png)
@@ -41,12 +42,13 @@ dans `src/main/java/ma/uir/awd`, avec leurs vraies signatures. Les classes sont 
 
 ![ML](uml/04-ml.png)
 
+![Schéma de la base](uml/05-schema-bd.png)
+
 ## Dans le rapport
 
 Insérer les images `.png` (de préférence sur une page en paysage, en pleine largeur) ou les `.svg` si votre traitement de texte les accepte.
 Le diagramme `01-entites` sert de « diagramme de classes des entités », `02-dao` et `03-metier` répondent à « DAO » et « couche métier », et `04-ml` illustre la section ML.
-Pour le **schéma de la base de données**, la vue *Designer* de phpMyAdmin (base `car_rental`, onglet *More*, puis *Designer*) en donne une
-capture exacte des 11 tables.
+Le **schéma de la base de données** demandé par le sujet est `05-schema-bd` (tables MySQL), à distinguer de `01-entites` (classes Java).
 
 ## Mettre à jour les diagrammes
 

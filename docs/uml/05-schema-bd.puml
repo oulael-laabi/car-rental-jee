@@ -1,0 +1,198 @@
+@startuml 05-schema-bd
+title Schéma de la base de données MySQL car_rental (sql/schema.sql)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 160
+skinparam roundCorner 6
+skinparam ArrowColor #374151
+skinparam ArrowFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+  HeaderBackgroundColor #E0ECFF
+}
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #374151
+}
+skinparam enum {
+  BackgroundColor #FFF7E6
+  BorderColor #B45309
+}
+skinparam package {
+  BorderColor #9CA3AF
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+}
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+hide empty members
+top to bottom direction
+hide circle
+
+entity "utilisateur" as utilisateur {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  nom : VARCHAR(100)
+  prenom : VARCHAR(100)
+  email : VARCHAR(190) <<UNIQUE>>
+  mot_de_passe : VARCHAR(100) (hash BCrypt)
+  role : ENUM(ADMIN, AGENT, CLIENT)
+  telephone : VARCHAR(30) NULL
+  date_naissance : DATE NULL
+  date_permis : DATE NULL
+  actif : BOOLEAN
+  date_creation : DATETIME
+}
+
+entity "categorie" as categorie {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  libelle : VARCHAR(80) <<UNIQUE>>
+}
+
+entity "vehicule" as vehicule {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  <i>id_categorie</i> : BIGINT <<FK>>
+  marque : VARCHAR(60)
+  modele : VARCHAR(60)
+  immatriculation : VARCHAR(20) <<UNIQUE>>
+  carburant : ENUM(ESSENCE, DIESEL, HYBRIDE, ELECTRIQUE)
+  boite : ENUM(MANUELLE, AUTOMATIQUE)
+  nb_places : TINYINT (1 à 9)
+  tarif_journalier : DECIMAL(10,2) (>= 0)
+  kilometrage : INT
+  photo : VARCHAR(255) NULL
+  statut : ENUM(DISPONIBLE, LOUE, MAINTENANCE)
+  actif : BOOLEAN
+}
+
+entity "maintenance" as maintenance {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  <i>id_vehicule</i> : BIGINT <<FK>>
+  date_operation : DATE
+  type_operation : VARCHAR(100)
+  cout : DECIMAL(10,2) (>= 0)
+  kilometrage : INT
+}
+
+entity "equipement" as equipement {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  libelle : VARCHAR(100) <<UNIQUE>>
+  prix_journalier : DECIMAL(10,2) (>= 0)
+}
+
+entity "reservation" as reservation {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  <i>id_client</i> : BIGINT <<FK>>
+  <i>id_vehicule</i> : BIGINT <<FK>>
+  date_debut : DATE
+  date_fin : DATE (>= date_debut)
+  statut : ENUM(CONFIRMEE, ANNULEE, CONVERTIE)
+  date_creation : DATETIME
+  date_annulation : DATETIME NULL
+}
+
+entity "reservation_equipement" as reservation_equipement {
+  <b><i>id_reservation</i></b> : BIGINT <<PK, FK>>
+  <b><i>id_equipement</i></b> : BIGINT <<PK, FK>>
+  --
+  prix_applique : DECIMAL(10,2)
+}
+
+entity "location" as location {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  <i>id_reservation</i> : BIGINT <<FK, UNIQUE>>
+  <i>id_agent</i> : BIGINT <<FK>>
+  date_depart : DATETIME
+  date_retour_prevue : DATE
+  date_retour_reelle : DATETIME NULL
+  km_depart : INT
+  km_retour : INT NULL
+  niveau_carburant_depart : TINYINT (0 à 100 %)
+  niveau_carburant_retour : TINYINT NULL
+}
+
+entity "facture" as facture {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  <i>id_location</i> : BIGINT <<FK, UNIQUE>>
+  montant_ht : DECIMAL(12,2)
+  tva : DECIMAL(12,2)
+  penalites : DECIMAL(12,2)
+  total : DECIMAL(12,2)
+  date_emission : DATETIME
+}
+
+entity "parametre" as parametre {
+  <b>cle</b> : VARCHAR(50) <<PK>>
+  --
+  valeur : VARCHAR(255)
+}
+
+entity "entrainement_ml" as entrainement_ml {
+  <b>id</b> : BIGINT <<PK>>
+  --
+  date_execution : DATETIME
+  tache : VARCHAR(100)
+  algorithme : VARCHAR(100)
+  metrique : VARCHAR(30)
+  score_modele : DECIMAL(8,4)
+  score_baseline : DECIMAL(8,4)
+  f1_modele : DECIMAL(8,4) NULL
+  f1_baseline : DECIMAL(8,4) NULL
+  precision_modele : DECIMAL(8,4) NULL
+  rappel_modele : DECIMAL(8,4) NULL
+  seuil : DECIMAL(8,4) NULL
+  taux_retard_test : DECIMAL(8,4) NULL
+  decoupage : VARCHAR(150) NULL
+  nb_train : INT
+  nb_test : INT
+  chemin_modele : VARCHAR(255)
+}
+
+categorie ||--o{ vehicule : id_categorie
+vehicule ||--o{ maintenance : id_vehicule
+vehicule ||--o{ reservation : id_vehicule
+utilisateur ||--o{ reservation : id_client
+reservation ||--o{ reservation_equipement : id_reservation\n(ON DELETE CASCADE)
+equipement ||--o{ reservation_equipement : id_equipement
+reservation ||--o| location : id_reservation
+utilisateur ||--o{ location : id_agent
+location ||--o| facture : id_location
+
+note bottom of parametre
+  Valeurs initiales :
+  TAUX_TVA = 0.20
+  TAUX_PENALITE_RETARD = 0.10
+  (fraction du tarif journalier
+  par jour de retard)
+end note
+
+note bottom of entrainement_ml
+  Une ligne par entraînement du
+  modèle ML (métriques affichées
+  à l'administrateur).
+end note
+
+legend right
+  |= Notation |
+  | <b>gras</b> : clé primaire (PK) ; <i>italique</i> : clé étrangère (FK) |
+  | Lien terminé par une patte d'oie : plusieurs lignes (0..*) |
+  | Lien terminé par un rond et un trait : zéro ou une ligne (0..1) |
+  | Base MySQL car_rental : 11 tables InnoDB, utf8mb4 (sql/schema.sql) |
+  | parametre et entrainement_ml n'ont pas de clé étrangère. |
+endlegend
+@enduml
