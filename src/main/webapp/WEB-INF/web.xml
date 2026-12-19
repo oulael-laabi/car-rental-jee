@@ -6,6 +6,11 @@
 
     <display-name>Car Rental Agency</display-name>
 
+    <!-- Modèle ML : relu ou entraîné en arrière-plan au démarrage -->
+    <listener>
+        <listener-class>ma.uir.awd.web.listener.ModeleMlListener</listener-class>
+    </listener>
+
     <!-- 1. Transaction Hibernate par requête (doit être AVANT Struts) -->
     <filter>
         <filter-name>hibernateSession</filter-name>

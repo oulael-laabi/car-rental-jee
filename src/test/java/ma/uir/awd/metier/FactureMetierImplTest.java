@@ -23,7 +23,7 @@ class FactureMetierImplTest {
     @Test
     void calculeLocationEquipementsPenalitesEtTva() {
         FakeFactureDao factureDao = new FakeFactureDao();
-        IParametreDao parametres = cle -> "TAUX_TVA".equals(cle) ? "0.20" : "0.10";
+        IParametreDao parametres = parametres("0.20", "0.10");
         FactureMetierImpl metier = new FactureMetierImpl(factureDao, parametres);
 
         Reservation reservation = new Reservation();
@@ -55,8 +55,15 @@ class FactureMetierImplTest {
     void refuseDeFacturerUneLocationPasEncoreRetournee() {
         Location location = new Location();
         location.setReservation(new Reservation());
-        FactureMetierImpl metier = new FactureMetierImpl(new FakeFactureDao(), cle -> "0.20");
+        FactureMetierImpl metier = new FactureMetierImpl(new FakeFactureDao(), parametres("0.20", "0.20"));
         assertThrows(MetierException.class, () -> metier.generer(location));
+    }
+
+    private static IParametreDao parametres(String tva, String penalite) {
+        return new IParametreDao() {
+            @Override public String findValeur(String cle) { return "TAUX_TVA".equals(cle) ? tva : penalite; }
+            @Override public void enregistrerValeur(String cle, String valeur) { }
+        };
     }
 
     private static final class FakeFactureDao implements IFactureDao {

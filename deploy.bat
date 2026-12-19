@@ -67,6 +67,16 @@ REM Attention : pas de "->" dans un echo, cmd le prendrait pour une redirection 
 echo     target\car-rental-jee.war copie dans %CATALINA_HOME%\webapps
 
 echo.
+echo === Photos des vehicules de demo (sql\photos)
+REM Meme dossier que PhotoStockage par defaut ; si upload.dir est change dans db.properties,
+REM faire  set UPLOAD_DIR=...  avant de lancer ce script.
+if "%UPLOAD_DIR%"=="" set "UPLOAD_DIR=%USERPROFILE%\car-rental-uploads"
+if not exist "%UPLOAD_DIR%" mkdir "%UPLOAD_DIR%"
+REM Seulement les fichiers absents : une photo deja presente n'est jamais ecrasee
+for %%F in ("sql\photos\*.jpg") do if not exist "%UPLOAD_DIR%\%%~nxF" copy /y "%%F" "%UPLOAD_DIR%\" >nul
+echo     photos disponibles dans %UPLOAD_DIR%
+
+echo.
 echo === Demarrage de Tomcat
 call "%CATALINA_HOME%\bin\startup.bat"
 

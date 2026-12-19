@@ -154,9 +154,16 @@ CREATE TABLE entrainement_ml (
     date_execution  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     tache           VARCHAR(100) NOT NULL,          -- ex. 'RISQUE_RETARD'
     algorithme      VARCHAR(100) NOT NULL,
-    metrique        VARCHAR(30) NOT NULL,           -- ex. 'F1', 'MAE'
+    metrique        VARCHAR(30) NOT NULL,           -- métrique principale, ex. 'AUC'
     score_modele    DECIMAL(8,4) NOT NULL,
     score_baseline  DECIMAL(8,4) NOT NULL,
+    f1_modele       DECIMAL(8,4) NULL,              -- F1 de la classe « retard » au seuil choisi
+    f1_baseline     DECIMAL(8,4) NULL,
+    precision_modele DECIMAL(8,4) NULL,
+    rappel_modele   DECIMAL(8,4) NULL,
+    seuil           DECIMAL(8,4) NULL,              -- probabilité à partir de laquelle le risque est « élevé »
+    taux_retard_test DECIMAL(8,4) NULL,             -- part réelle des retards dans le jeu de test
+    decoupage       VARCHAR(150) NULL,              -- description du découpage apprentissage / test
     nb_train        INT UNSIGNED NOT NULL,
     nb_test         INT UNSIGNED NOT NULL,
     chemin_modele   VARCHAR(255) NOT NULL

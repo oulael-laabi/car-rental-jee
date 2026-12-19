@@ -4,3 +4,6 @@ db.password=your_password
 # Facultatif : dossier de stockage des photos de vehicules (hors de l'application).
 # Par defaut : <dossier utilisateur>/car-rental-uploads
 #upload.dir=C:/car-rental-uploads
+# Facultatif : dossier du modele ML entraine (hors de l'application).
+# Par defaut : <dossier utilisateur>/car-rental-ml
+#ml.dir=C:/car-rental-ml

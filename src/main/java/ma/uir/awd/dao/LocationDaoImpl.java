@@ -34,4 +34,11 @@ public class LocationDaoImpl extends GenericDaoImpl<Location> implements ILocati
                 + "join fetch l.reservation r join fetch r.client join fetch r.vehicule "
                 + "where l.dateRetourReelle is null order by l.dateRetourPrevue", Location.class).getResultList();
     }
+
+    @Override public List<Location> findClotureesPourApprentissage() {
+        return session().createQuery("select distinct l from Location l "
+                + "join fetch l.reservation r join fetch r.client join fetch r.vehicule v join fetch v.categorie "
+                + "left join fetch r.detailsEquipements "
+                + "where l.dateRetourReelle is not null order by r.dateDebut, l.id", Location.class).getResultList();
+    }
 }

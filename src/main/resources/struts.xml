@@ -68,7 +68,7 @@
         <!-- Inscription publique : création d'un compte CLIENT uniquement. -->
     </package>
 
-    <!-- ============ Administrateur (Oula) ============ -->
+    <!-- ============ Administrateur (Oula : socle, utilisateurs, paramètres, tableau de bord, ML) ============ -->
     <package name="admin" namespace="/admin" extends="base">
         <interceptors>
             <interceptor-stack name="adminStack">
@@ -78,8 +78,52 @@
         </interceptors>
         <default-interceptor-ref name="adminStack"/>
 
-        <action name="accueil">
+        <!-- Tableau de bord : chiffre d'affaires par mois et par catégorie -->
+        <action name="accueil" class="ma.uir.awd.web.action.admin.TableauDeBordAction">
             <result>/WEB-INF/views/admin/accueil.jsp</result>
+        </action>
+
+        <!-- CRUD utilisateurs (pas de suppression physique : activation / désactivation) -->
+        <action name="utilisateurs" class="ma.uir.awd.web.action.admin.UtilisateurAction" method="list">
+            <result>/WEB-INF/views/admin/utilisateurs.jsp</result>
+        </action>
+        <action name="utilisateurEdit" class="ma.uir.awd.web.action.admin.UtilisateurAction" method="edit">
+            <result name="input">/WEB-INF/views/admin/utilisateur-form.jsp</result>
+            <result name="error">/WEB-INF/views/admin/utilisateurs.jsp</result>
+        </action>
+        <action name="utilisateurSave" class="ma.uir.awd.web.action.admin.UtilisateurAction" method="save">
+            <result name="input">/WEB-INF/views/admin/utilisateur-form.jsp</result>
+            <result type="redirectAction">utilisateurs</result>
+        </action>
+        <action name="utilisateurActiver" class="ma.uir.awd.web.action.admin.UtilisateurAction" method="activer">
+            <result name="error">/WEB-INF/views/admin/utilisateurs.jsp</result>
+            <result type="redirectAction">
+                <param name="actionName">utilisateurs</param>
+                <param name="filtreRole">${filtreRole}</param>
+            </result>
+        </action>
+        <action name="utilisateurDesactiver" class="ma.uir.awd.web.action.admin.UtilisateurAction" method="desactiver">
+            <result name="error">/WEB-INF/views/admin/utilisateurs.jsp</result>
+            <result type="redirectAction">
+                <param name="actionName">utilisateurs</param>
+                <param name="filtreRole">${filtreRole}</param>
+            </result>
+        </action>
+
+        <!-- Paramètres globaux : TVA et pénalité de retard -->
+        <action name="parametres" class="ma.uir.awd.web.action.admin.ParametreAction" method="edit">
+            <result name="input">/WEB-INF/views/admin/parametres.jsp</result>
+        </action>
+        <action name="parametreSave" class="ma.uir.awd.web.action.admin.ParametreAction" method="save">
+            <result name="input">/WEB-INF/views/admin/parametres.jsp</result>
+        </action>
+
+        <!-- Composant ML : métriques, motifs retrouvés, ré-entraînement -->
+        <action name="ml" class="ma.uir.awd.web.action.admin.MlAction" method="index">
+            <result>/WEB-INF/views/admin/ml.jsp</result>
+        </action>
+        <action name="mlEntrainer" class="ma.uir.awd.web.action.admin.MlAction" method="entrainer">
+            <result>/WEB-INF/views/admin/ml.jsp</result>
         </action>
 
         <!-- CRUD catégories : exemple complet à copier -->
@@ -100,7 +144,7 @@
         </action>
     </package>
 
-    <!-- ============ Agent (Dina : flotte / Rayane : départs et retours) ============ -->
+    <!-- ============ Agent (Rayane : flotte / Dina : départs et retours) ============ -->
     <package name="agent" namespace="/agent" extends="base">
         <interceptors>
             <interceptor-stack name="agentStack">
@@ -181,7 +225,7 @@
         </action>
     </package>
 
-    <!-- ============ Client (Rayane : réservations, factures) ============ -->
+    <!-- ============ Client (Dina : réservations, factures) ============ -->
     <package name="client" namespace="/client" extends="base">
         <interceptors>
             <interceptor-stack name="clientStack">

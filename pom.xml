@@ -74,7 +74,19 @@
       <version>0.4</version>
     </dependency>
 
-    <!-- ML : la librairie (Weka, Smile ou Tribuo) sera ajoutée au jalon J6 -->
+    <!-- ML : Weka (régression logistique) exécuté dans la couche métier, sans service externe -->
+    <dependency>
+      <groupId>nz.ac.waikato.cms.weka</groupId>
+      <artifactId>weka-stable</artifactId>
+      <version>3.8.6</version>
+      <!-- Interface graphique de Weka : inutile côté serveur.
+           (Ne pas exclure com.github.fommil.netlib : Weka en a besoin à l'initialisation.) -->
+      <exclusions>
+        <exclusion><groupId>com.formdev</groupId><artifactId>flatlaf</artifactId></exclusion>
+        <exclusion><groupId>com.github.fracpete</groupId><artifactId>jfilechooser-bookmarks</artifactId></exclusion>
+        <exclusion><groupId>com.github.fracpete</groupId><artifactId>jclipboardhelper</artifactId></exclusion>
+      </exclusions>
+    </dependency>
 
     <!-- Tests -->
     <dependency>

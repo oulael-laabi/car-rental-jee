@@ -2,11 +2,15 @@
 <h1>Départs, retours et historique des locations</h1>
 <s:if test="hasFieldErrors()"><div class="alert alert-error">Le kilométrage et le niveau de carburant doivent être des nombres entiers.</div></s:if>
 <h2>Réservations confirmées à prendre en charge</h2>
+<p class="muted">Le risque de retard est une <strong>prédiction</strong> du modèle ML : il aide à rappeler la date de retour au client, il ne bloque rien. « Élevé » = au-dessus du seuil de décision du modèle.</p>
 <div class="table-wrap"><table>
-<thead><tr><th>N°</th><th>Client</th><th>Véhicule</th><th>Période</th><th>Départ</th></tr></thead>
+<thead><tr><th>N°</th><th>Client</th><th>Véhicule</th><th>Période</th><th>Risque de retard</th><th>Départ</th></tr></thead>
 <tbody>
 <c:forEach var="r" items="${reservations}"><c:if test="${r.statut == 'CONFIRMEE'}">
 <tr><td>#${r.id}</td><td><c:out value="${r.client.prenom} ${r.client.nom}"/></td><td><c:out value="${r.vehicule.libelle}"/></td><td>${r.dateDebut} → ${r.dateFin}</td>
+<td><c:set var="pr" value="${predictions[r.id]}"/><c:choose>
+<c:when test="${not empty pr}"><span class="prediction risque-${pr.niveau}" title="Probabilité estimée par le modèle à partir de l'historique de l'agence ; taux de retard moyen : ${pr.pourcentageMoyen} %">risque ${pr.niveau.libelle} (${pr.pourcentage} %)</span></c:when>
+<c:otherwise><span class="muted">indisponible</span></c:otherwise></c:choose></td>
 <td><form action="${ctx}/agent/depart" method="post" class="inline-form">
 <input type="hidden" name="idReservation" value="${r.id}">
 <label>Km départ <input name="kmDepart" type="number" min="0" required></label>

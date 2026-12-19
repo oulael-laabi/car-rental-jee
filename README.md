@@ -18,7 +18,7 @@ Application web de gestion d'une agence de location de voitures, réalisée dans
 - MySQL
 - Hibernate 5.6 (ORM)
 - Struts 2 (6.4) avec JSP, JSTL et balises Struts
-- Smile ou Weka (ML)
+- Weka 3.8 (ML, exécuté dans la couche métier)
 
 ## Architecture
 
@@ -54,6 +54,10 @@ Chaque couche ne dépend que de l'interface de la couche inférieure.
    mysql -u <utilisateur> -p car_rental < sql/seed.sql
    ```
 
+   Photos des véhicules : les 36 images (Wikimedia Commons, crédits dans `sql/photos/CREDITS.md`) sont dans
+   `sql/photos/` et `deploy.bat` les copie dans `%USERPROFILE%\car-rental-uploads`. Base déjà importée
+   avant leur ajout : `mysql -u <utilisateur> -p < sql/photos-vehicules.sql` (sans relancer le seed).
+
 3. Compiler le projet :
 
    ```bash
@@ -61,6 +65,18 @@ Chaque couche ne dépend que de l'interface de la couche inférieure.
    ```
 
 4. Déployer le fichier `target/car-rental-jee.war` dans Tomcat, puis ouvrir `http://localhost:8080/car-rental-jee` (adapter le port à votre Tomcat).
+
+> **Base créée avant le Bloc C ?** Exécutez une fois `sql/maj-bloc-c.sql` (colonnes de métriques ML),
+> ou ré-importez `sql/schema.sql` puis les données.
+
+## Composant ML : risque de retard
+
+- **Tâche** : classification. Probabilité qu'une réservation se termine par un retour en retard, affichée à l'agent au départ (page *Départs / retours*), toujours étiquetée « Prédiction ».
+- **Données** : locations clôturées lues dans MySQL par le DAO (`ILocationDao.findClotureesPourApprentissage`), aucun fichier CSV.
+- **Variables** (connues au départ) : âge et ancienneté du permis (valeur et logarithme), durée prévue, nombre d'équipements, tarif journalier, catégorie.
+- **Évaluation** : découpage chronologique 80/20, AUC (métrique principale) et F1 de la classe « retard », comparés à la baseline « jamais en retard » (AUC 0,5, F1 0).
+- **Persistance** : le modèle est enregistré dans `~/car-rental-ml/risque-retard.model` (ou `ml.dir` dans `db.properties`) et rechargé au démarrage. S'il n'existe pas, il est entraîné une fois, automatiquement, au démarrage de l'application (en arrière-plan). Une page agent n'entraîne jamais le modèle.
+- **Administration** : page *Modèle ML* : métriques, vérification des motifs injectés par `sql/generate_seed.py`, coefficients, bouton « Ré-entraîner ».
 
 ## Comptes de démonstration
 

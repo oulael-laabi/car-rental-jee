@@ -36,6 +36,7 @@ Contraintes respectées (vérifiées par sql/verif-seed.sql) :
   - âge >= 18 ans et permis obtenu avant chaque location.
 """
 import argparse
+import uuid
 import math
 import random
 import sys
@@ -60,6 +61,12 @@ HASH_CLIENT = "$2a$10$sNF9Y.sSpzt7kd2zxegzre.rYoNEp7CuHSPS3ZM9eWPBmdO7xwA7a"    
 CATEGORIES = ["Citadine", "Économique", "Berline", "SUV", "Utilitaire", "Luxe"]
 
 # (catégorie, marque, modèle, carburant, boîte, places, tarif/jour en MAD)
+
+def photo_vehicule(id_vehicule):
+    """Nom (UUID fixe) de la photo du véhicule, fournie dans sql/photos/ et copiée par deploy.bat."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "car-rental-jee/vehicule/%d" % id_vehicule)) + ".jpg"
+
+
 VEHICULES = [
     ("Citadine", "Hyundai", "i10", "ESSENCE", "MANUELLE", 5, 250),
     ("Citadine", "Kia", "Picanto", "ESSENCE", "MANUELLE", 5, 260),
@@ -626,9 +633,9 @@ def main():
     w("-- Véhicules (statut actuel : LOUE = location en cours, MAINTENANCE = en atelier)")
     lignes = []
     for v in vehicules:
-        lignes.append("(%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, NULL, %s, 1)" % (
+        lignes.append("(%d, %d, %s, %s, %s, %s, %s, %d, %s, %d, %s, %s, 1)" % (
             v["id"], cat_id[v["cat"]], q(v["marque"]), q(v["modele"]), q(v["plaque"]), q(v["carb"]),
-            q(v["boite"]), v["places"], v["tarif"], v["km"], q(v["statut"])))
+            q(v["boite"]), v["places"], v["tarif"], v["km"], q(photo_vehicule(v["id"])), q(v["statut"])))
     inserer("vehicule", ["id", "id_categorie", "marque", "modele", "immatriculation", "carburant", "boite",
                          "nb_places", "tarif_journalier", "kilometrage", "photo", "statut", "actif"], lignes)
 

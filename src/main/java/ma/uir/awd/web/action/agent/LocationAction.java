@@ -6,6 +6,10 @@ import org.apache.struts2.action.SessionAware;
 import com.opensymphony.xwork2.ActionSupport;
 import ma.uir.awd.metier.ILocationMetier;
 import ma.uir.awd.metier.IReservationMetier;
+import ma.uir.awd.metier.IRisqueRetardMetier;
+import ma.uir.awd.metier.RisqueRetardMetierImpl;
+import ma.uir.awd.model.PredictionRisque;
+import ma.uir.awd.model.StatutReservation;
 import ma.uir.awd.metier.ReservationMetierImpl;
 import ma.uir.awd.metier.LocationMetierImpl;
 import ma.uir.awd.metier.MetierException;
@@ -19,6 +23,7 @@ import ma.uir.awd.web.interceptor.AuthInterceptor;
 public class LocationAction extends ActionSupport implements SessionAware {
     private final ILocationMetier locationMetier = new LocationMetierImpl();
     private final IReservationMetier reservationMetier = new ReservationMetierImpl();
+    private final IRisqueRetardMetier risqueMetier = new RisqueRetardMetierImpl();
     private Map<String, Object> session;
     private Long idReservation;
     private Long idLocation;
@@ -28,6 +33,8 @@ public class LocationAction extends ActionSupport implements SessionAware {
     private int carburantRetour;
     private List<Reservation> reservations;
     private List<Location> locations;
+    /** Risque de retard prédit pour chaque réservation à prendre en charge (clé = id de réservation). */
+    private Map<Long, PredictionRisque> predictions;
 
     public String index() {
         chargerListes();
@@ -39,6 +46,11 @@ public class LocationAction extends ActionSupport implements SessionAware {
         reservations = reservationMetier.listerToutes();
         locations = utilisateur.getRole() == Role.ADMIN ? locationMetier.listerToutes()
                 : locationMetier.listerPourAgent(utilisateur.getId());
+        List<Reservation> aPrendreEnCharge = new java.util.ArrayList<>();
+        for (Reservation r : reservations) {
+            if (r.getStatut() == StatutReservation.CONFIRMEE) aPrendreEnCharge.add(r);
+        }
+        predictions = risqueMetier.predire(aPrendreEnCharge);
     }
 
     public String depart() {
@@ -86,5 +98,6 @@ public class LocationAction extends ActionSupport implements SessionAware {
     public void setCarburantRetour(int carburantRetour) { this.carburantRetour = carburantRetour; }
     // Chargement à la demande : aussi quand Struts renvoie "input" (saisie non numérique) sans exécuter l'action.
     public List<Reservation> getReservations() { if (reservations == null) chargerListes(); return reservations; }
+    public Map<Long, PredictionRisque> getPredictions() { if (predictions == null) chargerListes(); return predictions; }
     public List<Location> getLocations() { if (locations == null) chargerListes(); return locations; }
 }

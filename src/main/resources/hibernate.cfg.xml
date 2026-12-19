@@ -24,7 +24,7 @@
         <!-- Oula : utilisateurs, catégories -->
         <mapping class="ma.uir.awd.model.Utilisateur"/>
         <mapping class="ma.uir.awd.model.Categorie"/>
-        <!-- Dina : Vehicule, Maintenance, Equipement -->
+        <!-- Rayane : Vehicule, Maintenance, Equipement -->
         <mapping class="ma.uir.awd.model.Vehicule"/>
         <mapping class="ma.uir.awd.model.Maintenance"/>
         <mapping class="ma.uir.awd.model.Equipement"/>
@@ -34,5 +34,7 @@
         <mapping class="ma.uir.awd.model.Location"/>
         <mapping class="ma.uir.awd.model.Facture"/>
         <mapping class="ma.uir.awd.model.Parametre"/>
+        <!-- Oula : historique des entraînements du modèle ML -->
+        <mapping class="ma.uir.awd.model.EntrainementMl"/>
     </session-factory>
 </hibernate-configuration>
